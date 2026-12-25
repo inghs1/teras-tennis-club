@@ -503,7 +503,44 @@ table.data-table{width:100%;border-collapse:collapse;font-size:13.5px;min-width:
     eve: { label: '저녁', autoClose: null }
   };
   var PERIOD_KEYS = ['am', 'pm', 'eve'];
-  var LEVEL_LABEL = { A: 'A (상급)', B: 'B (중급)', C: 'C (초급)' };
+  /* 등급 체계 (2026-12-25 개편)
+     · 남성: 금배(A) · 은배(B) · 동배(C) / 여성: 국화(GUK) · 개나리(GAE)
+     · 기존 A/B/C 데이터는 그대로 유효(금배/은배/동배), 빈 값('')은 미입력
+     · 실력 점수(밸런스 섞기): 금배 3 · 국화 2.5 · 은배 2 · 동배 1 · 개나리 1 (미입력 1) */
+  var LEVELS = {
+    A: { code: 'A', label: '금배', short: '금', gender: '남', score: 3 },
+    B: { code: 'B', label: '은배', short: '은', gender: '남', score: 2 },
+    C: { code: 'C', label: '동배', short: '동', gender: '남', score: 1 },
+    GUK: { code: 'GUK', label: '국화', short: '국', gender: '여', score: 2.5 },
+    GAE: { code: 'GAE', label: '개나리', short: '개', gender: '여', score: 1 }
+  };
+  var TIER_ORDER = ['A', 'B', 'C', 'GUK', 'GAE'];         // 등급별 대진 순서: 금배 → 은배 → 동배 → 국화 → 개나리
+  var LEVEL_RANK = { A: 1, GUK: 2, B: 3, C: 4, GAE: 4 };    // 실력 순위 (미입력은 4 = 동배/개나리)
+  var MALE_LEVEL_CODES = ['A', 'B', 'C'];
+  var FEMALE_LEVEL_CODES = ['GUK', 'GAE'];
+  var LEVEL_ALIASES = { '금배': 'A', '은배': 'B', '동배': 'C', '국화': 'GUK', '개나리': 'GAE', 'F_GUK': 'GUK', 'F_GAE': 'GAE', '금배(A)': 'A', '은배(B)': 'B', '동배(C)': 'C' };
+  function normalizeLevel(lv) {
+    var s = String(lv == null ? '' : lv).trim();
+    if (LEVELS[s]) return s;
+    if (LEVEL_ALIASES[s]) return LEVEL_ALIASES[s];
+    return '';
+  }
+  function levelLabel(lv) { var c = normalizeLevel(lv); return c ? LEVELS[c].label : ''; }
+  function levelScore(lv) { var c = normalizeLevel(lv); return c ? LEVELS[c].score : 1; }
+  function levelRank(lv) { var c = normalizeLevel(lv); return LEVEL_RANK[c] || 4; }
+  function levelCodesForGender(g) { return g === '여' ? FEMALE_LEVEL_CODES : MALE_LEVEL_CODES; }
+  /* 성별에 맞는 등급 선택지. 성별과 맞지 않는 기존 값(예: 여성 회원의 A/B/C)은 '(기존)' 항목으로 유지·표시 */
+  function levelOptionList(sel, gender, placeholder) {
+    var codes = levelCodesForGender(gender);
+    var cur = normalizeLevel(sel);
+    var html = '<option value="">' + esc(placeholder || '등급 —') + '</option>';
+    if (cur && codes.indexOf(cur) < 0) html += '<option value="' + cur + '" selected>' + esc(LEVELS[cur].label) + ' (기존)</option>';
+    codes.forEach(function (c) { html += '<option value="' + c + '"' + (cur === c ? ' selected' : '') + '>' + esc(LEVELS[c].label) + '</option>'; });
+    return html;
+  }
+  /* 등급 미입력 시 성별 기준 기본 등급: 남 = 동배(C), 여 = 개나리(GAE) */
+  function effectiveLevelOf(lv, gender) { var c = normalizeLevel(lv); if (c) return c; return gender === '여' ? 'GAE' : 'C'; }
+  function effectiveLevel(p) { return effectiveLevelOf(p ? p.level : '', p ? p.gender : ''); }
   var GENDERS = ['남', '여', '기타'];
   var DAY_NAMES = ['일', '월', '화', '수', '목', '금', '토'];
 
@@ -671,8 +708,9 @@ table.data-table{width:100%;border-collapse:collapse;font-size:13.5px;min-width:
   function createDemoState() {
     var st = defaultState();
     st.members.forEach(function (m, i) {
-      m.gender = DEMO_WOMEN.indexOf(m.name) >= 0 ? '여' : '남';
-      m.level = ['A', 'B', 'C'][i % 3];
+      var female = DEMO_WOMEN.indexOf(m.name) >= 0;
+      m.gender = female ? '여' : '남';
+      m.level = female ? ['GUK', 'GAE'][i % 2] : ['A', 'B', 'C'][i % 3];
       m.birthYear = 1972 + (i % 24);
     });
     var byName = {};
@@ -694,9 +732,11 @@ table.data-table{width:100%;border-collapse:collapse;font-size:13.5px;min-width:
     st.daily[DEMO_DATE] = day;
 
     var ev = st.tournaments.find(function (t) { return t.id === 't-ny'; });
+    // 시범모드 참가자 11명 — 금배 2 · 은배 3 · 동배 2 · 국화 2 · 개나리 2 (모든 등급 고루 포함)
     var demoApps = [
-      ['김효성', '남', 'A'], ['박은준', '남', 'B'], ['최선미', '여', 'B'], ['김민우', '남', 'C'],
-      ['박희윤', '남', 'A'], ['이상진', '남', 'B'], ['전준호', '남', 'C'], ['최정민', '남', 'B']
+      ['김효성', '남', 'A'], ['박은준', '남', 'B'], ['최선미', '여', 'GUK'], ['최정민', '남', 'A'],
+      ['박희윤', '남', 'B'], ['이상진', '남', 'B'], ['전준호', '남', 'C'], ['김성수', '남', 'C'],
+      ['고혜란', '여', 'GUK'], ['김미나', '여', 'GAE']
     ];
     demoApps.forEach(function (row, i) {
       ev.applicants.push({
@@ -704,7 +744,7 @@ table.data-table{width:100%;border-collapse:collapse;font-size:13.5px;min-width:
         gender: row[1], level: row[2], at: now
       });
     });
-    ev.applicants.push({ id: 'demo-9', code: 'DEMO09', memberId: null, name: '박서연', gender: '여', level: 'B', at: now });
+    ev.applicants.push({ id: 'demo-11', code: 'DEMO11', memberId: null, name: '박서연', gender: '여', level: 'GAE', at: now });
     return st;
   }
 
@@ -727,7 +767,7 @@ table.data-table{width:100%;border-collapse:collapse;font-size:13.5px;min-width:
         arr.push({
           id: id, name: name,
           gender: GENDERS.indexOf(m.gender) >= 0 ? m.gender : '',
-          level: LEVEL_LABEL[m.level] ? m.level : '',
+          level: normalizeLevel(m.level),
           birthYear: (by >= 1900 && by <= 2025) ? by : null,
           note: String(m.note || '').slice(0, 60),
           createdAt: m.createdAt || new Date().toISOString()
@@ -808,7 +848,7 @@ table.data-table{width:100%;border-collapse:collapse;font-size:13.5px;min-width:
             id: aid, code: code, memberId: mid, name: nm,
             birthYear: (aby >= 1900 && aby <= 2025) ? aby : null,
             gender: GENDERS.indexOf(a.gender) >= 0 ? a.gender : '',
-            level: LEVEL_LABEL[a.level] ? a.level : '',
+            level: normalizeLevel(a.level),
             at: a.at || new Date().toISOString()
           });
         });
@@ -1108,11 +1148,12 @@ table.data-table{width:100%;border-collapse:collapse;font-size:13.5px;min-width:
       for (var j = 0; j < t.applicants.length; j++) if (t.applicants[j].name === name) return { ok: false, error: '이미 신청된 이름입니다. 본인이라면 운영자에게 문의해 주세요.' };
     }
     if (GENDERS.indexOf(inp.gender) < 0) return { ok: false, error: '성별을 선택해 주세요.' };
-    if (!LEVEL_LABEL[inp.level]) return { ok: false, error: '구력 A·B·C를 선택해 주세요.' };
+    var lv = normalizeLevel(inp.level);
+    if (!lv) return { ok: false, error: '등급을 선택해 주세요. (남성 금배·은배·동배 / 여성 국화·개나리)' };
     var a = {
       id: 'a' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
       code: genUniqueCode(t), memberId: memberId, name: name, birthYear: birthYear,
-      gender: inp.gender, level: inp.level, at: new Date().toISOString()
+      gender: inp.gender, level: lv, at: new Date().toISOString()
     };
     t.applicants.push(a);
     return { ok: true, applicant: a, code: a.code };
@@ -1133,18 +1174,17 @@ table.data-table{width:100%;border-collapse:collapse;font-size:13.5px;min-width:
   }
 
   /* =====================================================================
-     핵심 로직 — KDK 대진 편성
+     핵심 로직 — 대진 편성 (KDK · 등급별 대진 · 밸런스 섞기)
      ===================================================================== */
-  function levelRank(lv) { return lv === 'A' ? 1 : lv === 'B' ? 2 : 3; } // 구력 미입력은 C 취급
 
   /* 대진 편성 3가지 방식 — 저장·동기화는 draw.mode · draw.modeLabel 메타 필드로 (DB 스키마 변경 없음) */
   var DRAW_MODES = [
-    { key: 'kdk', label: 'KDK', short: '기본 · 구력 비슷하게',
-      desc: '조당 5~7명 우선(필요 시 4명) · 여성 4명 이상이면 여성 전용조 우선 · 비슷한 A·B·C 구력끼리 편성 · 개인 4경기' },
-    { key: 'tier', label: '등급별 대진', short: 'A·B·C 등급별로',
-      desc: 'A·B·C 구력별로 조를 나누고(8명 이상이면 A-1조·A-2조 분할), 4명 미만 등급은 인접 등급과 통합조(A·B 통합조 등)로 묶어 편성 · 개인 4경기' },
+    { key: 'kdk', label: 'KDK', short: '기본 · 등급 비슷하게',
+      desc: '조당 5~7명 우선(필요 시 4명) · 여성 4명 이상이면 여성 전용조 우선(국화·개나리) · 비슷한 등급끼리(금배·은배·동배·국화·개나리) 편성 · 개인 4경기' },
+    { key: 'tier', label: '등급별 대진', short: '금·은·동·국·개 등급별로',
+      desc: '금배·은배·동배·국화·개나리 등급별로 조를 나누고(8명 이상이면 금배-1조·금배-2조), 4명 미만 등급은 인접 등급과 통합조(금배·은배 통합조, 국화·개나리 여성조 등)로 묶어 편성 · 개인 4경기' },
     { key: 'balance', label: '밸런스 섞기', short: '스네이크 · 팀 균형',
-      desc: 'A→B→C 스네이크(지그재그)로 등급을 골고루 섞고, A=3·B=2·C=1 점수로 양 팀 합이 비슷하도록 팀 배정 · 개인 4경기' }
+      desc: '등급을 스네이크(지그재그)로 골고루 섞고, 금배 3·국화 2.5·은배 2·동배 1·개나리 1 점수로 양 팀 합이 비슷하도록 팀 배정 · 개인 4경기' }
   ];
   function normalizeDrawMode(m) { return m === 'tier' || m === 'balance' ? m : 'kdk'; }
   function drawModeInfo(m) {
@@ -1153,8 +1193,6 @@ table.data-table{width:100%;border-collapse:collapse;font-size:13.5px;min-width:
     return DRAW_MODES[0];
   }
   function drawModeLabel(m) { return drawModeInfo(m).label; }
-  /* 밸런스 섞기 실력 점수: A=3, B=2, C=1 (구력 미입력은 C) */
-  function levelScore(lv) { return lv === 'A' ? 3 : lv === 'B' ? 2 : 1; }
   function cmpNumList(a, b) { for (var i = 0; i < a.length; i++) { if (a[i] !== b[i]) return a[i] - b[i]; } return 0; }
 
   /* n명을 4~7명 조로 나누는 최소 조 수의 균형 크기 배열 (예: 9 → [5,4]) */
@@ -1259,27 +1297,25 @@ table.data-table{width:100%;border-collapse:collapse;font-size:13.5px;min-width:
     return { groups: groups };
   }
 
-  /* 조 편성 평가: 등급이 조별로 골고루 섞이는 정도(비율 편차) + 조 평균 구력 점수(A=3·B=2·C=1) 차이.
+  /* 조 편성 평가: 등급이 조별로 골고루 섞이는 정도(비율 편차) + 조 평균 등급 점수(금배 3·국화 2.5·은배 2·동배 1·개나리 1) 차이.
      낮을수록 좋다. (섞임을 우선하고 평균 차이에 가중치 8) */
   function groupBalanceScore(groups) {
-    var total = { A: 0, B: 0, C: 0 }, n = 0, avgs = [];
+    var total = {}, n = 0, avgs = [];
+    TIER_ORDER.forEach(function (c) { total[c] = 0; });
     groups.forEach(function (arr) {
       var s = 0;
-      arr.forEach(function (p) {
-        var lv = p.level === 'A' ? 'A' : p.level === 'B' ? 'B' : 'C';
-        total[lv]++; n++; s += levelScore(p.level);
-      });
+      arr.forEach(function (p) { total[effectiveLevel(p)]++; n++; s += levelScore(p.level); });
       avgs.push(arr.length ? s / arr.length : 0);
     });
     if (!n) return 0;
     var mn = Infinity, mx = -Infinity, mix = 0;
     groups.forEach(function (arr, gi) {
       var a = avgs[gi]; if (a < mn) mn = a; if (a > mx) mx = a;
-      var cnt = { A: 0, B: 0, C: 0 };
-      arr.forEach(function (p) { cnt[p.level === 'A' ? 'A' : p.level === 'B' ? 'B' : 'C']++; });
-      ['A', 'B', 'C'].forEach(function (lv) {
-        var exp = arr.length * total[lv] / n;
-        mix += Math.abs(cnt[lv] - exp) / Math.max(1, exp);
+      var cnt = {}; TIER_ORDER.forEach(function (c) { cnt[c] = 0; });
+      arr.forEach(function (p) { cnt[effectiveLevel(p)]++; });
+      TIER_ORDER.forEach(function (c) {
+        var exp = arr.length * total[c] / n;
+        mix += Math.abs(cnt[c] - exp) / Math.max(1, exp);
       });
     });
     return mix + (mx - mn) * 8;
@@ -1318,7 +1354,7 @@ table.data-table{width:100%;border-collapse:collapse;font-size:13.5px;min-width:
     }
     return groups;
   }
-  /* A→B→C 정렬된 선수들을 (1) 스네이크(지그재그) 배분 후 섞임·평균 균형을 다듬은 후보와
+  /* 실력 순(금배 → 국화 → 은배 → 동배 = 개나리) 선수들을 (1) 스네이크(지그재그) 배분 후 섞임·평균 균형을 다듬은 후보와
      (2) 순환 균등 배분 후 다듬은 후보 중 평가가 더 좋은 쪽으로 조를 만든다. */
   function assignBalancedGroups(sorted, sizes) {
     var a = snakeAssign(sorted, sizes); improveGroupBalance(a);
@@ -1327,57 +1363,71 @@ table.data-table{width:100%;border-collapse:collapse;font-size:13.5px;min-width:
     return groupBalanceScore(a) <= groupBalanceScore(b) ? a : b;
   }
 
-  /* 등급별 대진: A / B / C(미입력 C) 등급별로 조를 나눈다.
-     - 한 등급이 4명 이상이면 그 등급만으로 조 구성 (8명 이상이면 A-1조 · A-2조 …)
-     - 4명 미만 등급은 인접 등급과 통합조로 묶어 모든 조를 4~7명으로 구성 (A·B 통합조 …) */
+  /* 등급별 대진 조 이름: 금배조 · 금배-1조 / 국화조 / 금배·은배 통합조 / 국화·개나리 여성조 */
+  function tierGroupBaseName(levels) {
+    if (levels.length === 1) return LEVELS[levels[0]].label + '조';
+    var labels = levels.map(function (c) { return LEVELS[c].label; }).join('·');
+    var allFemale = levels.every(function (c) { return LEVELS[c].gender === '여'; });
+    return labels + (allFemale ? ' 여성조' : ' 통합조');
+  }
+
+  /* 등급별 대진: 금배(A) / 은배(B) / 동배(C) / 국화(GUK) / 개나리(GAE) 등급별로 조를 나눈다.
+     - 한 등급이 4명 이상이면 그 등급만으로 조 구성 (8명 이상이면 금배-1조 · 금배-2조 …)
+     - 4명 미만 등급은 인접 등급과 묶어 통합조(금배·은배 통합조 / 국화·개나리 여성조 …)로 모든 조를 4~7명으로 구성
+     - 등급 미입력은 성별 기준 기본 등급(남 동배 · 여 개나리)으로 취급 */
   function formTierGroups(players) {
     var N = players.length;
     if (N < 4) return { error: '등급별 대진을 편성하려면 최소 4명이 필요합니다.' };
-    function tierOf(lv) { return lv === 'A' ? 'A' : lv === 'B' ? 'B' : 'C'; }
-    var pools = { A: [], B: [], C: [] };
-    players.forEach(function (p) { pools[tierOf(p.level)].push(p); });
-    ['A', 'B', 'C'].forEach(function (lv) {
-      pools[lv].sort(function (a, b) { return levelRank(a.level) - levelRank(b.level) || (a.order - b.order); });
+    var order = TIER_ORDER;
+    var pools = {}; order.forEach(function (c) { pools[c] = []; });
+    players.forEach(function (p) { pools[effectiveLevel(p)].push(p); });
+    order.forEach(function (c) {
+      pools[c].sort(function (a, b) { return a.order - b.order; });
     });
-    var layouts = [
-      [['A'], ['B'], ['C']],
-      [['A'], ['B', 'C']],
-      [['A', 'B'], ['C']],
-      [['A', 'B', 'C']]
-    ];
+    // 등급 사이 4개 경계를 자르는 방법 16가지(2^4)를 모두 평가해 가장 깔끔한 배치를 고른다
     var chosen = null, chosenKey = null;
-    layouts.forEach(function (blocks) {
-      var ok = true, mixedLevels = 0, mixedGroups = 0, pureGroups = 0, plan = [];
+    for (var mask = 0; mask < 16; mask++) {
+      var blocks = [], cur = [order[0]];
+      for (var bi = 1; bi < order.length; bi++) {
+        if (mask & (1 << (bi - 1))) { blocks.push(cur); cur = [order[bi]]; }
+        else cur.push(order[bi]);
+      }
+      blocks.push(cur);
+      var ok = true, mixedLevels = 0, mixedGroups = 0, pureGroups = 0, crossGender = 0, plan = [];
       blocks.forEach(function (lvList) {
-        var present = lvList.filter(function (lv) { return pools[lv].length > 0; });
+        var present = lvList.filter(function (c) { return pools[c].length > 0; });
         if (!present.length) return;
         var total = 0;
-        present.forEach(function (lv) { total += pools[lv].length; });
+        present.forEach(function (c) { total += pools[c].length; });
         if (total < 4) { ok = false; return; }
         var sizes = partitionSizes(total);
         if (!sizes) { ok = false; return; }
+        if (present.length > 1) {
+          mixedLevels += present.length; mixedGroups += sizes.length;
+          var hasMale = present.some(function (c) { return LEVELS[c].gender !== '여'; });
+          var hasFemale = present.some(function (c) { return LEVELS[c].gender === '여'; });
+          if (hasMale && hasFemale) crossGender++;
+        } else pureGroups += sizes.length;
         plan.push({ levels: present, total: total, sizes: sizes });
-        if (present.length > 1) { mixedLevels += present.length; mixedGroups += sizes.length; }
-        else pureGroups += sizes.length;
       });
-      if (!ok || !plan.length) return;
-      var key = [mixedLevels, mixedGroups, -pureGroups];
+      if (!ok || !plan.length) continue;
+      var key = [crossGender, mixedLevels, mixedGroups, -pureGroups, mask];
       if (!chosenKey || cmpNumList(key, chosenKey) < 0) { chosenKey = key; chosen = plan; }
-    });
+    }
     if (!chosen) return { error: '등급별 조를 4~7명으로 나눌 수 없습니다.' };
 
     var groups = [];
     chosen.forEach(function (block) {
       var pool = [];
-      block.levels.forEach(function (lv) { pool = pool.concat(pools[lv]); });
-      pool.sort(function (a, b) { return levelRank(a.level) - levelRank(b.level) || (a.order - b.order); });
+      block.levels.forEach(function (c) { pool = pool.concat(pools[c]); });
+      pool.sort(function (a, b) { return levelRank(effectiveLevel(a)) - levelRank(effectiveLevel(b)) || (a.order - b.order); });
       var members = assignBalancedGroups(pool, block.sizes);
-      var baseName = block.levels.join('·');
+      var baseName = tierGroupBaseName(block.levels);
       members.forEach(function (arr, idx) {
         var name = block.levels.length === 1
-          ? (members.length === 1 ? baseName + '조' : baseName + '-' + (idx + 1) + '조')
-          : (members.length === 1 ? baseName + ' 통합조' : baseName + ' 통합조 ' + (idx + 1));
-        var sorted = arr.slice().sort(function (a, b) { return levelRank(a.level) - levelRank(b.level) || (a.order - b.order); });
+          ? (members.length === 1 ? baseName : baseName.replace(/조$/, '-' + (idx + 1) + '조'))
+          : (members.length === 1 ? baseName : baseName + ' ' + (idx + 1));
+        var sorted = arr.slice().sort(function (a, b) { return levelRank(effectiveLevel(a)) - levelRank(effectiveLevel(b)) || (a.order - b.order); });
         groups.push({ name: name, womenOnly: false, players: sorted });
       });
     });
@@ -1385,17 +1435,17 @@ table.data-table{width:100%;border-collapse:collapse;font-size:13.5px;min-width:
     return { groups: groups };
   }
 
-  /* 밸런스 섞기: A→B→C 정렬 후 스네이크(지그재그) 배분 + 조 평균 구력 점수 차이 최소화 */
+  /* 밸런스 섞기: 실력 순(금배 → 국화 → 은배 → 동배 = 개나리)으로 정렬 후 스네이크(지그재그) 배분 + 조 평균 점수 차이 최소화 */
   function formBalanceGroups(players) {
     var N = players.length;
     if (N < 4) return { error: '밸런스 섞기를 편성하려면 최소 4명이 필요합니다.' };
     var sizes = partitionSizes(N);
     if (!sizes) return { error: '참가 인원을 조별 4~7명으로 나눌 수 없습니다.' };
-    var sorted = players.slice().sort(function (a, b) { return levelRank(a.level) - levelRank(b.level) || (a.order - b.order); });
+    var sorted = players.slice().sort(function (a, b) { return levelRank(effectiveLevel(a)) - levelRank(effectiveLevel(b)) || (a.order - b.order); });
     var groups = assignBalancedGroups(sorted, sizes);
     var letters = 'ABCDEFGHIJ';
     var out = groups.map(function (members, gi) {
-      var arr = members.slice().sort(function (a, b) { return levelRank(a.level) - levelRank(b.level) || (a.order - b.order); });
+      var arr = members.slice().sort(function (a, b) { return levelRank(effectiveLevel(a)) - levelRank(effectiveLevel(b)) || (a.order - b.order); });
       return { name: letters[gi] + '조', womenOnly: false, players: arr };
     });
     return { groups: out };
@@ -1938,14 +1988,14 @@ table.data-table{width:100%;border-collapse:collapse;font-size:13.5px;min-width:
     var dis = !as.open ? ' disabled' : '';
 
     var memberOpts = '<option value="">회원 선택</option>' + state.members.map(function (m) {
-      return '<option value="' + esc(m.id) + '">' + esc(m.name) + (m.level ? ' · ' + m.level : '') + '</option>';
+      return '<option value="' + esc(m.id) + '">' + esc(m.name) + (m.level ? ' · ' + esc(levelLabel(m.level)) : '') + '</option>';
     }).join('');
     var genderOpts = '<option value="">선택</option>' + GENDERS.map(function (g) { return '<option value="' + g + '">' + g + '</option>'; }).join('');
-    var levelOpts = '<option value="">선택</option>' + ['A', 'B', 'C'].map(function (l) { return '<option value="' + l + '">' + LEVEL_LABEL[l] + '</option>'; }).join('');
+    var levelOpts = levelOptionList('', '', '선택');
 
     var chips = t.applicants.length
       ? '<div class="member-chips">' + t.applicants.map(function (a) {
-        return '<span class="chip' + (a.memberId ? '' : ' guest') + '">' + esc(a.name) + '<span class="lv">' + esc(a.level) + (a.memberId ? '' : ' · 게스트') + '</span></span>';
+        return '<span class="chip' + (a.memberId ? '' : ' guest') + '">' + esc(a.name) + '<span class="lv">' + esc(levelLabel(a.level) || '—') + (a.memberId ? '' : ' · 게스트') + '</span></span>';
       }).join('') + '</div>'
       : '<p class="apply-note">아직 신청자가 없습니다. 첫 참가자가 되어 보세요.</p>';
 
@@ -1969,8 +2019,9 @@ table.data-table{width:100%;border-collapse:collapse;font-size:13.5px;min-width:
       '<label id="applyMemberWrap">이름 (회원 선택)<select id="applyMemberSelect"' + dis + '>' + memberOpts + '</select></label>' +
       '<label id="applyNameWrap" hidden>이름<input id="applyName" type="text" maxlength="20" placeholder="본인 이름"' + dis + '></label>' +
       '<label>성별<select id="applyGender"' + dis + '>' + genderOpts + '</select></label>' +
-      '<label>구력<select id="applyLevel"' + dis + '>' + levelOpts + '</select></label>' +
+      '<label>등급<select id="applyLevel"' + dis + '>' + levelOpts + '</select></label>' +
       '</div>' +
+      '<p class="apply-note">등급 — 남성: 금배·은배·동배 / 여성: 국화·개나리 (성별을 바꾸면 등급 선택지가 바뀝니다)</p>' +
       '<p class="apply-note">' + note + '</p>' +
       '<button type="button" class="apply-submit" data-action="apply-submit"' + dis + '>' + (as.open ? '참가 신청 완료' : as.label) + '</button>' +
       '<details class="cancel-box"><summary>다른 기기에서 신청 취소</summary>' +
@@ -2017,8 +2068,8 @@ table.data-table{width:100%;border-collapse:collapse;font-size:13.5px;min-width:
       '<div class="tab-title-row"><h2>' + esc(t.title) + (t.sample ? ' <span class="status-chip gold">예시·초안</span>' : '') + '</h2>' + chip + '</div>' +
       '<p class="muted" style="margin:6px 0 0">회원의 참석 여부가 운영자 기록과 함께 반영됩니다.</p>' +
       '<div class="guide-box"><h3>대회 운영 안내</h3>' +
-      '<div class="guide-row"><strong>출석 관리</strong><span>이벤트 참가신청에서 성명과 구력(A/B/C)을 입력해 신청하세요.</span></div>' +
-      '<div class="guide-row"><strong>경기 방식</strong><span>KDK · 등급별 대진 · 밸런스 섞기 중 운영자가 선택해 편성 · <b>KDK</b>: 조당 5~7명 우선(필요 시 4명), 여성 4명 이상이면 여성 전용조, 비슷한 구력끼리 · <b>등급별 대진</b>: A·B·C 등급별 조 편성(8명 이상 분할, 4명 미만 등급은 인접 등급과 통합조) · <b>밸런스 섞기</b>: 등급을 스네이크로 섞고 A=3·B=2·C=1 점수로 팀 균형 배정 · 모든 방식 코트 공유 가능 · 개인 4경기 · 승수, 득실차, 연장자 순으로 순위를 산출합니다.</span></div>' +
+      '<div class="guide-row"><strong>출석 관리</strong><span>이벤트 참가신청에서 성명과 등급을 입력해 신청하세요. 등급은 남성 금배·은배·동배 / 여성 국화·개나리로 나뉩니다.</span></div>' +
+      '<div class="guide-row"><strong>경기 방식</strong><span>KDK · 등급별 대진 · 밸런스 섞기 중 운영자가 선택해 편성 · <b>KDK</b>: 조당 5~7명 우선(필요 시 4명), 여성 4명 이상이면 여성 전용조(국화·개나리), 비슷한 등급끼리 · <b>등급별 대진</b>: 금배·은배·동배·국화·개나리 등급별 조 편성(8명 이상 분할, 4명 미만 등급은 인접 등급과 통합조) · <b>밸런스 섞기</b>: 등급을 스네이크로 섞고 금배 3·국화 2.5·은배 2·동배 1·개나리 1 점수로 팀 균형 배정 · 모든 방식 코트 공유 가능 · 개인 4경기 · 승수, 득실차, 연장자 순으로 순위를 산출합니다.</span></div>' +
       '<div class="guide-row"><strong>개인당 4경기</strong><span>개인별 경기 수를 균등하게 편성합니다. 여성 4명 이상: 여성 전용조 우선.</span></div>' +
       '<div class="guide-row"><strong>누적 포인트</strong><span>' + pointText + '</span></div>' +
       '</div>' +
@@ -2039,15 +2090,13 @@ table.data-table{width:100%;border-collapse:collapse;font-size:13.5px;min-width:
       '</aside></div>';
   }
 
-  /* 대진표 탭 도우미 — 구력 분포(A2 · B2 · C2)와 밸런스 지표(평균 구력 · 팀 점수차) */
+  /* 대진표 탭 도우미 — 등급 분포(금2 · 은1 · 동1 · 국1 · 개1)와 밸런스 지표(평균 구력 · 팀 점수차) */
   function groupDistributionText(t, g) {
-    var c = { A: 0, B: 0, C: 0 };
-    (g.playerIds || []).forEach(function (pid) {
-      var a = drawParticipant(t, pid);
-      var lv = a && a.level === 'A' ? 'A' : (a && a.level === 'B' ? 'B' : 'C');
-      c[lv]++;
-    });
-    return 'A' + c.A + ' · B' + c.B + ' · C' + c.C;
+    var c = {}; TIER_ORDER.forEach(function (k) { c[k] = 0; });
+    (g.playerIds || []).forEach(function (pid) { c[effectiveLevel(drawParticipant(t, pid))]++; });
+    var parts = [];
+    TIER_ORDER.forEach(function (k) { if (c[k] > 0) parts.push(LEVELS[k].short + c[k]); });
+    return parts.join(' · ') || '—';
   }
   function groupBalanceStats(t, g, ms) {
     var ids = g.playerIds || [], total = 0;
@@ -2117,12 +2166,12 @@ table.data-table{width:100%;border-collapse:collapse;font-size:13.5px;min-width:
     var groupsHtml = t.draw.groups.map(function (g, gi) {
       var names = g.playerIds.map(function (pid) {
         var a = drawParticipant(t, pid);
-        return a ? esc(a.name) + ' (' + esc(a.level || '—') + ')' : '—';
+        return a ? esc(a.name) + ' (' + esc(levelLabel(a.level) || '—') + ')' : '—';
       }).join(' · ');
       var ms = t.draw.matches.filter(function (m) { return m.group === gi; });
       var badges = '';
       if (dmode === 'tier' || dmode === 'balance') {
-        badges += '<span class="level-dist" title="구력 분포 (미입력은 C)">' + groupDistributionText(t, g) + '</span>';
+        badges += '<span class="level-dist" title="등급 분포 (미입력은 성별 기본 등급)">' + groupDistributionText(t, g) + '</span>';
       }
       if (dmode === 'balance') {
         var bs = groupBalanceStats(t, g, ms);
@@ -2145,7 +2194,7 @@ table.data-table{width:100%;border-collapse:collapse;font-size:13.5px;min-width:
           var sa = 0, sb = 0;
           (m.teamA || []).forEach(function (pid) { var aa = drawParticipant(t, pid); sa += levelScore(aa ? aa.level : ''); });
           (m.teamB || []).forEach(function (pid) { var bb = drawParticipant(t, pid); sb += levelScore(bb ? bb.level : ''); });
-          balTag = '<span class="match-bal' + (Math.abs(sa - sb) <= 1 ? ' even' : '') + '">팀 점수 ' + sa + ' : ' + sb + '</span>';
+          balTag = '<span class="match-bal' + (Math.abs(sa - sb) <= 1 ? ' even' : '') + '">팀 점수 ' + fmtBalanceNum(sa) + ' : ' + fmtBalanceNum(sb) + '</span>';
         }
         return '<div class="match-card">' +
           '<div class="match-top"><span class="match-no">#' + m.no + '</span><span>' + m.court + '번 코트 · ' + esc(g.name) + '</span>' + balTag + '</div>' +
@@ -2217,11 +2266,11 @@ table.data-table{width:100%;border-collapse:collapse;font-size:13.5px;min-width:
     if (!members.length) return '<p class="admin-note" style="padding:12px 0">검색된 회원이 없습니다.</p>';
     return members.map(function (m) {
       var gOpts = '<option value="">성별 —</option>' + GENDERS.map(function (g) { return '<option value="' + g + '"' + (m.gender === g ? ' selected' : '') + '>' + g + '</option>'; }).join('');
-      var lOpts = '<option value="">구력 —</option>' + ['A', 'B', 'C'].map(function (l) { return '<option value="' + l + '"' + (m.level === l ? ' selected' : '') + '>' + LEVEL_LABEL[l] + '</option>'; }).join('');
+      var lOpts = levelOptionList(m.level, m.gender, '등급 —');
       return '<div class="member-admin-row">' +
         '<input type="text" value="' + esc(m.name) + '" data-member-field="name" data-mid="' + esc(m.id) + '" aria-label="회원 이름">' +
         '<select data-member-field="gender" data-mid="' + esc(m.id) + '" aria-label="성별">' + gOpts + '</select>' +
-        '<select data-member-field="level" data-mid="' + esc(m.id) + '" aria-label="구력">' + lOpts + '</select>' +
+        '<select data-member-field="level" data-mid="' + esc(m.id) + '" aria-label="등급">' + lOpts + '</select>' +
         '<input class="birth-col" type="number" min="1900" max="2025" placeholder="출생연도" value="' + (m.birthYear || '') + '" data-member-field="birthYear" data-mid="' + esc(m.id) + '" aria-label="출생연도">' +
         '<button type="button" class="btn btn-danger btn-sm" data-action="admin-delete-member" data-mid="' + esc(m.id) + '">삭제</button></div>';
     }).join('');
@@ -2267,10 +2316,8 @@ table.data-table{width:100%;border-collapse:collapse;font-size:13.5px;min-width:
         PERIODS[p].label + ' · ' + (manual ? '수동 마감 중' : '열림') + (auto ? ' <small>(자동 ' + Math.floor(auto / 60) + ':00)</small>' : '') + '</button>';
     }).join('');
 
-    var lOpts = function (sel) {
-      return '<option value="">구력 —</option>' + ['A', 'B', 'C'].map(function (l) {
-        return '<option value="' + l + '"' + (sel === l ? ' selected' : '') + '>' + LEVEL_LABEL[l] + '</option>';
-      }).join('');
+    var lOpts = function (sel, gender) {
+      return levelOptionList(sel, gender, '등급 —');
     };
     var gOpts = function (sel) {
       return '<option value="">성별 —</option>' + GENDERS.map(function (g) {
@@ -2312,9 +2359,9 @@ table.data-table{width:100%;border-collapse:collapse;font-size:13.5px;min-width:
       '<p class="admin-note">오전은 12:00, 오후는 18:00에 자동 마감됩니다. 위 버튼은 수동 마감/해제를 설정하며, 마감된 시간대에는 예고 등록이 막힙니다.</p></div>' +
 
       '<div class="admin-section"><h3>' + ic('users', 17) + ' TeRaS 회원 관리 (' + st.members.length + '명)</h3>' +
-      '<p class="admin-note">성별과 구력(A·B·C)은 대진 편성(KDK · 등급별 대진 · 밸런스 섞기)에 사용됩니다. 이름·성별·구력·출생연도를 바꾸면 바로 저장됩니다.</p>' +
+      '<p class="admin-note">성별과 등급(남 금배·은배·동배 / 여 국화·개나리)은 대진 편성(KDK · 등급별 대진 · 밸런스 섞기)에 사용됩니다. 이름·성별·등급·출생연도를 바꾸면 바로 저장됩니다. 성별을 바꿔 맞지 않는 등급이 되면 등급을 비우니 다시 선택해 주세요.</p>' +
       '<div class="add-member-row"><input id="addName" type="text" maxlength="20" placeholder="새 회원 이름">' +
-      '<select id="addGender">' + gOpts('') + '</select><select id="addLevel">' + lOpts('') + '</select>' +
+      '<select id="addGender">' + gOpts('') + '</select><select id="addLevel">' + lOpts('', '') + '</select>' +
       '<input class="birth-col" id="addBirthYear" type="number" min="1900" max="2025" placeholder="출생연도">' +
       '<button type="button" class="btn btn-primary btn-sm" data-action="admin-add-member">회원 추가</button></div>' +
       '<input class="search-input" id="adminMemberSearch" type="search" placeholder="회원 이름 검색" aria-label="회원 이름 검색" style="margin-top:10px">' +
@@ -2401,7 +2448,7 @@ table.data-table{width:100%;border-collapse:collapse;font-size:13.5px;min-width:
     var member = [
       ['1', '오늘의 테니스', '2027년 1월 1일부터 메인화면에서 본인 이름을 검색하여 출석 체크를 누르세요. 그전에는 시범모드에서 연습할 수 있습니다. 코트 도착 시 출석 체크를 누르면 현재 코트에 있는 사람에 표시됩니다. 하루에 한 번 출석이 집계되고 현재 코트 출석 현황에는 회원 이름만 표시됩니다. 코트 출석 현황에서 본인 이름을 누르면 2027년 누적 출석·승·패·무·승점·승률을 확인하고 당일 승·패·무와 상대·파트너, 점수를 입력할 수 있습니다. 경기 결과 저장을 누르면 누적 성적과 TOP 10이 자동 갱신됩니다. 귀가할 때 집에 가요를 누르면 결과를 저장하고 현재 코트 목록에서 제외됩니다. 승점은 승 3점, 무 1점, 패 0점으로 합산하며 승률은 승 ÷ (승+패+무) × 100입니다. 몇 시에 만날까?에서 오전·오후·저녁 중 방문 예정 시간대를 누르고 회원명부에서 본인 이름을 선택한 뒤 예고 등록·변경을 누르세요. 회원당 하루 한 건만 집계되고 시간대별 회원 이름과 인원수가 표시됩니다. 오전은 12시, 오후는 18시에 마감됩니다. 다른 시간대로 등록하면 변경되며 예고 취소를 누르면 취소됩니다. TOP 10 오른쪽 전체 현황 버튼에서 기록이 없는 회원까지 확인하고 이름으로 검색할 수 있습니다.'],
       ['2', '대회 선택과 공지 확인', '메인페이지의 대회 선택에서 진행할 분기 또는 이벤트 대회를 선택합니다. 운영자가 공개(게시)한 대회만 표시됩니다. 날짜, 경기 방식(KDK · 등급별 대진 · 밸런스 섞기), 장소를 확인하고 대회 공지 카드를 눌러 해당 대회로 이동하세요.'],
-      ['3', '이벤트 참가신청', 'TeRaS 회원은 “TeRaS 기존 회원입니다”를 체크하고 명단에서 본인을 고른 뒤 성별·구력을 선택해 참가 신청 완료를 누릅니다. 비회원은 체크를 해제하고 이름·성별·구력(A 상급 / B 중급 / C 초급)을 입력합니다. 정원은 선착순으로 차며, 신청하면 6자리 신청 확인 코드가 발급됩니다. 다른 기기에서 취소하려면 “다른 기기에서 신청 취소”를 열고 확인 코드를 입력하세요. 대진이 확정되면 운영자에게 취소를 요청합니다.'],
+      ['3', '이벤트 참가신청', 'TeRaS 회원은 “TeRaS 기존 회원입니다”를 체크하고 명단에서 본인을 고른 뒤 성별·등급을 골라 참가 신청 완료를 누릅니다. 비회원은 체크를 해제하고 이름·성별·등급을 입력합니다. 등급은 남성 금배·은배·동배 / 여성 국화·개나리로 나뉘며 성별을 바꾸면 등급 선택지가 바뀝니다. 정원은 선착순으로 차며, 신청하면 6자리 신청 확인 코드가 발급됩니다. 다른 기기에서 취소하려면 “다른 기기에서 신청 취소”를 열고 확인 코드를 입력하세요. 대진이 확정되면 운영자에게 취소를 요청합니다.'],
       ['4', '대진표와 경기 결과', '운영자가 KDK · 등급별 대진 · 밸런스 섞기 중 하나로 대진을 편성하면 조별 대진이 공개됩니다. 경기 카드에 양 팀 점수를 입력하고 결과 저장을 누르면 조별 순위와 연간 기록에 반영됩니다. 점수는 0~99 정수로 입력하며 동점은 입력할 수 없습니다.'],
       ['5', '조별 순위', '조별 순위는 승수 → 득실차 → 연장자(출생연도, 미입력은 마지막) → 신청순으로 자동 정렬됩니다. 승수와 득실차가 같으면 공동 순위로 표시됩니다.'],
       ['6', '연간 기록', '2027년 일일 출석과 출석 예고, 대회 참가·승리 포인트가 누적됩니다. 정규대회는 참가 5점·승리당 3점, 이벤트 대회는 최종 참석 1점·승리당 0.3점입니다. 게스트와 비회원은 연간 순위에서 제외됩니다.']
@@ -2410,8 +2457,8 @@ table.data-table{width:100%;border-collapse:collapse;font-size:13.5px;min-width:
       ['1', '운영자 로그인', '상단의 운영자 버튼 또는 대회 메뉴의 운영자 탭에서 PIN을 입력하면 운영자 모드가 열립니다. 기본 PIN은 README에 안내되어 있습니다. 일반 화면으로 이동하거나 새로고침하면 다시 인증해야 합니다. 시범모드에서는 PIN 없이 운영자 기능을 체험할 수 있습니다.'],
       ['2', '대회 추가·수정·삭제', '운영자 탭의 대회 관리에서 제목·구분(정규/이벤트)·날짜·시간·정원·장소·사용 코트·공지문을 입력해 대회를 추가합니다. 목록에서 수정, 공개/비공개, 대회 완료, 삭제를 할 수 있습니다. 기본으로 들어 있는 정규 분기대회 4개와 신년 이벤트 대회는 예시(초안)이므로 실제 일정으로 수정하세요.'],
       ['3', '출석 예고 마감', '출석 예고 마감 토글에서 오전·오후·저녁 시간대를 수동으로 마감하거나 해제할 수 있습니다. 오전은 12:00, 오후는 18:00에 자동으로 마감됩니다.'],
-      ['4', '회원 관리', 'TeRaS 회원 51명이 기본 등록되어 있습니다. 회원 이름·성별·구력(A·B·C)·출생연도를 바꾸거나 회원을 추가·삭제하세요. 성별과 구력은 대진 편성(KDK · 등급별 · 밸런스)에 사용됩니다. 대진이 확정된 대회에 포함된 회원은 삭제할 수 없습니다.'],
-      ['5', '대진 자동 편성 (KDK · 등급별 · 밸런스)', '대진표 탭에서 KDK · 등급별 대진 · 밸런스 섞기 중 하나를 고르고 선택한 방식으로 자동 편성(대진이 있으면 다시 편성)을 누릅니다. KDK는 조당 5~7명을 우선하되 필요하면 4명으로 편성하고, 여성 4명 이상이면 여성 전용조를 우선 편성하며 구력이 비슷하도록 조를 나눕니다. 등급별 대진은 A·B·C 구력별로 조를 나누고 8명 이상이면 A-1조·A-2조로 나누며 4명 미만 등급은 인접 등급과 통합조로 묶습니다. 밸런스 섞기는 등급을 스네이크(지그재그)로 골고루 섞고 A=3·B=2·C=1 점수로 양 팀 합이 비슷하도록 팀을 배정합니다. 모든 방식 공통으로 개인당 정확히 4경기가 되도록 경기를 배정하며, 다시 편성을 누르면 기존 대진과 점수가 지워집니다.'],
+      ['4', '회원 관리', 'TeRaS 회원 51명이 기본 등록되어 있습니다. 회원 이름·성별·등급·출생연도를 바꾸거나 회원을 추가·삭제하세요. 등급은 남성 금배·은배·동배 / 여성 국화·개나리이며, 성별을 바꿔 맞지 않는 등급이 되면 그 등급은 비워지고 다시 선택하도록 안내합니다. 예전에 A/B/C로 저장된 값(금배/은배/동배)은 그대로 유지·표시됩니다. 성별과 등급은 대진 편성(KDK · 등급별 · 밸런스)에 사용됩니다. 대진이 확정된 대회에 포함된 회원은 삭제할 수 없습니다.'],
+      ['5', '대진 자동 편성 (KDK · 등급별 · 밸런스)', '대진표 탭에서 KDK · 등급별 대진 · 밸런스 섞기 중 하나를 고르고 선택한 방식으로 자동 편성(대진이 있으면 다시 편성)을 누릅니다. KDK는 조당 5~7명을 우선하되 필요하면 4명으로 편성하고, 여성 4명 이상이면 여성 전용조(국화·개나리)를 우선 편성하며 비슷한 등급끼리 조를 나눕니다. 등급별 대진은 금배·은배·동배·국화·개나리 등급별로 조를 나누고 8명 이상이면 금배-1조·금배-2조로 나누며 4명 미만 등급은 인접 등급과 통합조(금배·은배 통합조, 국화·개나리 여성조 등)로 묶습니다. 밸런스 섞기는 등급을 스네이크(지그재그)로 골고루 섞고 금배 3·국화 2.5·은배 2·동배 1·개나리 1 점수로 양 팀 합이 비슷하도록 팀을 배정합니다. 모든 방식 공통으로 개인당 정확히 4경기가 되도록 경기를 배정하며, 다시 편성을 누르면 기존 대진과 점수가 지워집니다.'],
       ['6', '경기 결과와 순위', '각 경기 카드에 점수를 입력하면 조별 순위가 승수 → 득실차 → 연장자 순으로 자동 계산됩니다. 조별 순위와 연간 기록 탭에서 결과를 확인하세요.'],
       ['7', '백업과 초기화', 'JSON 내보내기로 전체 데이터를 파일로 백업하고, JSON 불러오기로 복원합니다. 전체 초기화는 모든 기록을 지우고 회원 51명과 예시 대회의 기본 상태로 되돌립니다.']
     ];
@@ -2599,7 +2646,20 @@ table.data-table{width:100%;border-collapse:collapse;font-size:13.5px;min-width:
     if (!m) return;
     var g = document.getElementById('applyGender'), l = document.getElementById('applyLevel');
     if (g && m.gender) g.value = m.gender;
-    if (l && m.level) l.value = m.level;
+    if (l) l.innerHTML = levelOptionList(m.level, g ? g.value : '', '선택');
+  }
+  /* 참가신청 성별 변경 → 등급 선택지를 그 성별에 맞게 다시 채움 (선택 초기화) */
+  function syncApplyLevelOptions(keep) {
+    var g = document.getElementById('applyGender'), l = document.getElementById('applyLevel');
+    if (!g || !l) return;
+    var cur = keep ? normalizeLevel(l.value) : '';
+    l.innerHTML = levelOptionList(cur, g.value, '선택');
+  }
+  /* 회원 추가 성별 변경 → 등급 선택지 전환 (남 금배·은배·동배 / 여 국화·개나리) */
+  function syncAddMemberLevelOptions() {
+    var g = document.getElementById('addGender'), l = document.getElementById('addLevel');
+    if (!g || !l) return;
+    l.innerHTML = levelOptionList('', g.value, '등급 —');
   }
 
   function doApply() {
@@ -2761,22 +2821,30 @@ table.data-table{width:100%;border-collapse:collapse;font-size:13.5px;min-width:
     if (name.length < 1 || name.length > 20) { toast('회원 이름을 1~20자로 입력해 주세요.', 'warn'); return; }
     if (memberByName(state, name)) { toast('이미 같은 이름의 회원이 있습니다.', 'warn'); return; }
     var gender = readVal('addGender');
-    var level = readVal('addLevel');
+    var level = normalizeLevel(readVal('addLevel'));
     var byRaw = (readVal('addBirthYear') || '').trim();
     var by = byRaw === '' ? null : Number(byRaw);
     if (by !== null && (!isFinite(by) || by < 1900 || by > 2025)) { toast('출생연도는 1900~2025 사이로 입력해 주세요.', 'warn'); return; }
+    if (level && levelCodesForGender(gender).indexOf(level) < 0) { toast('성별에 맞지 않는 등급입니다. (남 금배·은배·동배 / 여 국화·개나리)', 'warn'); return; }
     state.members.push({
       id: 'm' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5),
       name: name, gender: GENDERS.indexOf(gender) >= 0 ? gender : '',
-      level: LEVEL_LABEL[level] ? level : '', birthYear: by, note: '', createdAt: new Date().toISOString()
+      level: level, birthYear: by, note: '', createdAt: new Date().toISOString()
     });
     save(); renderAll(); toast(name + '님을 회원으로 추가했습니다.');
+  }
+  function refreshMemberAdminList() {
+    var box = document.getElementById('memberAdminList');
+    if (!box) return;
+    var sb = document.getElementById('adminMemberSearch');
+    box.innerHTML = buildMemberAdminRows(sb ? sb.value : '');
   }
   function updateMemberField(el) {
     var mid = el.getAttribute('data-mid');
     var field = el.getAttribute('data-member-field');
     var m = memberById(state, mid);
     if (!m) return;
+    var levelReset = false, rowChanged = false;
     if (field === 'name') {
       var nm = String(el.value || '').trim().slice(0, 30);
       if (!nm) { toast('회원 이름은 비울 수 없습니다.', 'warn'); el.value = m.name; return; }
@@ -2785,8 +2853,11 @@ table.data-table{width:100%;border-collapse:collapse;font-size:13.5px;min-width:
       m.name = nm;
     } else if (field === 'gender') {
       m.gender = GENDERS.indexOf(el.value) >= 0 ? el.value : '';
+      var allowed = levelCodesForGender(m.gender);
+      if (m.level && allowed.indexOf(m.level) < 0) { m.level = ''; levelReset = true; }
+      rowChanged = true;
     } else if (field === 'level') {
-      m.level = LEVEL_LABEL[el.value] ? el.value : '';
+      m.level = normalizeLevel(el.value);
     } else if (field === 'birthYear') {
       var v = String(el.value || '').trim();
       if (v === '') m.birthYear = null;
@@ -2797,7 +2868,9 @@ table.data-table{width:100%;border-collapse:collapse;font-size:13.5px;min-width:
       }
     }
     save(); renderMemberDatalist();
-    toast('회원 정보를 저장했습니다.');
+    if (rowChanged) refreshMemberAdminList();
+    if (levelReset) toast('성별이 바뀌어 맞지 않는 등급을 비웠습니다. 새 등급을 선택해 주세요.');
+    else toast('회원 정보를 저장했습니다.');
     // 순위/대진 등 다른 표시에 반영
     if (field === 'birthYear' && ui.tab === 'standings') renderTournament();
   }
@@ -2997,6 +3070,8 @@ table.data-table{width:100%;border-collapse:collapse;font-size:13.5px;min-width:
       var t = e.target; if (!t) return;
       if (t.id === 'tournamentSelect') { ui.tid = t.value; ui.adminEditId = null; renderTournament(); }
       else if (t.id === 'applyIsMember') { toggleApplyFields(); }
+      else if (t.id === 'applyGender') { syncApplyLevelOptions(false); }
+      else if (t.id === 'addGender') { syncAddMemberLevelOptions(); }
       else if (t.id === 'applyMemberSelect') { fillApplyFromMember(t.value); }
       else if (t.id === 'atType') { toggleQuarterField(); }
       else if (t.id === 'importFile') { var f = t.files && t.files[0]; if (f) handleImportFile(f); t.value = ''; }
@@ -4006,6 +4081,9 @@ table.data-table{width:100%;border-collapse:collapse;font-size:13.5px;min-width:
       applyTournament: applyTournament, cancelApplication: cancelApplication, isRegistrationOpen: isRegistrationOpen,
       partitionSizes: partitionSizes, kdkBlocks: kdkBlocks, formKdkGroups: formKdkGroups, buildGroupMatches: buildGroupMatches,
       DRAW_MODES: DRAW_MODES, normalizeDrawMode: normalizeDrawMode, drawModeLabel: drawModeLabel, levelScore: levelScore,
+      LEVELS: LEVELS, TIER_ORDER: TIER_ORDER, normalizeLevel: normalizeLevel, levelLabel: levelLabel, levelRank: levelRank,
+      levelCodesForGender: levelCodesForGender, levelOptionList: levelOptionList, effectiveLevel: effectiveLevel,
+      updateMemberField: updateMemberField, refreshMemberAdminList: refreshMemberAdminList, syncApplyLevelOptions: syncApplyLevelOptions, syncAddMemberLevelOptions: syncAddMemberLevelOptions,
       formTierGroups: formTierGroups, formBalanceGroups: formBalanceGroups, improveGroupBalance: improveGroupBalance,
       buildBalanceGroupMatches: buildBalanceGroupMatches, generateDraw: generateDraw,
       groupDistributionText: groupDistributionText, groupBalanceStats: groupBalanceStats,
