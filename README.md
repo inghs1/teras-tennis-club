@@ -155,7 +155,7 @@ window.TERAS_CONFIG = {
 헤더의 **시범모드** 버튼을 누르면 실제 데이터와 **완전히 분리된 연습용 데이터**로 앱을 체험합니다.
 
 - 기준 시각: **2027년 1월 5일(화) 09:00** (연습을 위해 2027 시즌으로 가정)
-- 미리 들어 있는 연습 데이터: 출석 8명(1명 귀가), 오전/오후/저녁 예고, 일일 경기 결과, `TeRaS 신년 이벤트 대회` 참가 신청 11명(회원 10 + 게스트 1) — 금배 2 · 은배 3 · 동배 2 · 국화 2 · 개나리 2 로 5개 등급이 골고루 들어 있어 3가지 대진 방식을 바로 체험할 수 있습니다. 회원 51명도 성별에 맞는 등급(남 금배·은배·동배 / 여 국화·개나리)으로 배정되어 있습니다.
+- 미리 들어 있는 연습 데이터: 출석 8명(1명 귀가), 오전/오후/저녁 예고, 일일 경기 결과, `TeRaS 신년 이벤트 대회` 참가 신청 11명(회원 10 + 게스트 1) — 금배 2 · 은배 3 · 동배 2 · 국화 2 · 개나리 2 로 5개 등급이 골고루 들어 있어 3가지 대진 방식을 바로 체험할 수 있습니다. 회원 51명도 성별에 맞는 등급(남 금배·은배·동배 / 여 국화·개나리)으로 배정되어 있습니다. 출석자·대회 참가자에게는 **1R~6R 참석 라운드** 예시 체크가 들어 있어 수기 대진의 `nR 참석자만 보기` 필터와 라운드 대상 자동 대진을 바로 체험할 수 있습니다.
 - 운영자 PIN 없이 운영자 기능(대진 편성, 회원 관리, 대회 관리 등)도 연습할 수 있습니다.
 - **시범모드에서는 절대 서버(Supabase)에 읽거나 쓰거나 덮어쓰지 않습니다.**
   - 출석·결과·참가신청 등 어떤 조작도 서버로 전송되지 않고 `localStorage`에도 저장되지 않습니다(메모리의 연습 데이터만 바뀜).
@@ -189,6 +189,7 @@ window.TERAS_CONFIG = {
 ### 오늘의 테니스 (일일 출석 및 경기 기록)
 - 2027년 1월 1일부터 출석 기록 시작 안내 배너 + 시범모드 안내
 - 본인 이름 입력(회원 51명 자동완성) → **출석 체크** (하루 1회, 중복 거부)
+- **오늘 1R~6R 참석 라운드**: 오늘 출석 체크한 회원마다 `참석`(1R~6R 전체) · `1R`~`6R` 개별 토글 · `불참`(전체 해제) 버튼. 2027년 1월 1일 전에는 잠시 잠기고 시범모드에서 연습할 수 있습니다.
 - **지금 코트에 있는 사람 N명**: 이름을 누르면 경기결과 입력 모달
   - 오늘 승 / 패 / 무, **상대 / 파트너**, **점수** 입력, 2027년 누적 성적 미리보기
   - **집에 가요**(결과 저장 후 코트 목록에서 제외), **오늘 기록 삭제**, 귀가 후 재출석 가능
@@ -203,6 +204,12 @@ window.TERAS_CONFIG = {
 ### 분기·이벤트 대회
 - 대회 선택 드롭다운, **대회 공지 카드**, 요약 지표(참석 인원, 전체/완료 경기, 사용 코트, 정규 분기대회 진행 수, 추가 대회 완료 수)
 - **이벤트 참가신청**: 회원/비회원(게스트) 구분, 성별·등급(남 금배·은배·동배 / 여 국화·개나리 — 성별에 따라 선택지 전환), 정원 카운트, **대회 시작 1시간 전 마감**, **6자리 신청 확인 코드** 발급, 확인 코드로 취소
+- **참가 명단(1R~6R 참석 시간 체크)**: 참가자마다 `참석`(전체) · `1R`~`6R` 개별 토글 · `불참`(전체 해제) 버튼. 대회 `start_time`과 경기 형식(예: `30분 + 휴식 5분`)으로 `1R 19:00`, `2R 19:35` 처럼 대략적인 시간대 힌트를 버튼 아래에 작게 표시합니다(모바일에서도 6칸이 한 줄에 들어가게 배치).
+- **운영자(또는 시범모드) 참가자 직접 입력·관리** — 참가 명단 아래 「운영자 참가자 직접 추가」 상자:
+  - **클럽 회원 명단(51명)에서 추가**: 이름 검색 + 체크박스 다중 선택으로 한 번에 등록. 이미 신청된 회원은 `신청됨`으로 표시·선택 불가(중복 등록 방지). 정원이 가득 차면 안내가 나오고 추가되지 않습니다.
+  - **게스트(비회원) 직접 입력**: 이름(필수) · 성별(`남`/`여`/`기타`) · 등급(남 금배·은배·동배 / 여 국화·개나리) · 출생연도(선택). 성별을 바꾸면 등급 선택지가 바뀝니다.
+  - 운영자 등록은 공개 신청 마감(시작 1시간 전) 이후에도 가능하며, 신청 확인 코드 없이 추가합니다.
+  - **기존 참가자 관리**: 각 참가자 줄에서 성별·등급을 드롭다운으로 바로 수정하고 `삭제`(확인 코드 없이)할 수 있습니다. 대진표에 이미 포함된 참가자는 삭제가 막히며 먼저 경기를 정리하도록 안내합니다.
 - 기본 샘플 대회 5개(모두 **예시·초안**): `TeRaS 신년 이벤트 대회`(2027.01.10 19:00) + 1~4분기 정규대회
 
 ### 탭 메뉴
@@ -210,10 +217,25 @@ window.TERAS_CONFIG = {
 | 탭 | 내용 |
 | --- | --- |
 | **대회 안내** | 운영 안내, 대회 정보 카드, **사이트 공유 — 링크 복사** |
-| **대진표** | **대진 3종 자동 편성 — KDK · 등급별 대진 · 밸런스 섞기**(운영자/시범모드), 현재 편성 방식 배지, 조별 경기 카드에 점수(0~99 정수, 동점 불가) 입력·저장, 다른 방식으로 다시 편성·삭제 |
+| **대진표** | **대진 3종 자동 편성 — KDK · 등급별 대진 · 밸런스 섞기**(운영자/시범모드) + **편성 대상(전체 참가자 또는 `1R~6R` 참석자만)** 선택, 현재 편성 방식 배지, 조별 경기 카드에 라운드 배지 `nR`·점수(0~99 정수, 동점 불가) 입력·저장, **수기 대진 입력**(조·라운드·코트·4슬롯·점수·`nR 참석자만 보기`), 기존 경기 **편집/삭제**(운영자), 다른 방식으로 다시 편성·대진 삭제 |
 | **조별 순위** | 승수 → 득실차 → 연장자(출생연도, 미입력은 마지막) → 신청순, 동률 공동 순위 |
 | **연간 기록** | 2027 정규 분기대회·이벤트 대회 누적 현황 + 이름 검색 |
 | **운영자** | **실시간 연동 설정 (Supabase)**, 대회 추가/수정/삭제·공지 게시·완료, 출석 예고 마감 토글, 회원 51명 추가/수정/삭제, JSON 내보내기/불러오기, 전체 초기화 |
+
+### 수기 대진 입력 · 경기 편집 (운영자/시범모드)
+
+대진표 탭 맨 아래 **「수기 대진 입력」** 패널에서 운영진이 직접 경기를 넣고 고칠 수 있습니다. 입력한 경기는 자동 대진과 같은 `draw.matches` 배열에 들어가므로 점수 입력 · 승패 · 조별 순위 · 연간 기록에 그대로 반영됩니다.
+
+- **조 선택**: 기존 조(그 조의 선수만 선택 가능) 또는 `＋ 새 조 만들기`(아직 어떤 조에도 없는 참가자만 선택 · 조 이름을 비우면 다음 이름 `A조`→`B조`… 자동).
+- **라운드**: `1R`~`6R`(시작 시각 힌트 표시) · **코트 번호**: 대회 사용 코트 중 선택.
+- **선수 4슬롯(A1·A2·B1·B2)**: 아래 선수 목록에서 이름을 누르면 A1→A2→B1→B2 순서로 채워짐. 이미 선택된 선수를 다시 누르면 해제(중복 선택 불가), 슬롯을 누르면 비워짐. 이름 검색과 **`nR 참석자만 보기`** 토글(선택한 라운드 기준)을 지원합니다.
+  - 아직 아무도 그 라운드를 체크하지 않았으면 “참석 체크된 참가자가 없습니다” 안내가 나오고, 토글을 끄면 전체 참가자가 보입니다.
+- **스코어(선택)**: A팀·B팀 점수를 둘 다 입력하거나 둘 다 비워 둡니다(0~99 정수 · 동점 불가).
+- **기존 경기 편집/삭제**: 모든 경기 카드(자동·수기 모두)에 운영자에게 `편집` · `삭제` 버튼이 붙습니다. `편집`을 누르면 같은 폼에 그 경기의 선수 4명·라운드·코트·점수가 채워지고, 선수 교체·라운드/코트 변경·점수 수정 후 `경기 수정 저장`을 누릅니다. 조는 바꿀 수 없습니다. `삭제`는 확인 후 경기를 지우고, 남은 경기가 없는 조는 정리하며, 경기가 모두 사라지면 대진을 비웁니다.
+
+### 자동 대진 편성 대상 — 전체 / nR 참석자만
+
+대진 편성 방식 상자 아래 **「편성 대상 참가자」**에서 `전체` 또는 `1R`~`6R` 중 하나를 고르면 그 라운드에 참석 체크된 참가자만으로 KDK · 등급별 대진 · 밸런스 섞기 대진을 만듭니다(각 버튼에 인원수 표시, 4명 미만이면 안내). 기본은 `전체`이며 기존 동작과 같습니다.
 
 ### 등급 체계 — 금배 · 은배 · 동배 · 국화 · 개나리
 
@@ -257,13 +279,15 @@ window.TERAS_CONFIG = {
 | --- | --- | --- |
 | `members[]` (회원 51명) | `teras_members` | `id, name, gender, level, birth_year, note, is_guest, created_at` — `level`: `A`(금배) · `B`(은배) · `C`(동배) · `GUK`(국화) · `GAE`(개나리) · `''` |
 | `daily[date].checks[memberId]` `{at, left, leftAt}` | `teras_daily_attendance` | `date, member_id, checked_in_at, checked_out_at` (`checked_out_at` 값이 있으면 귀가) |
+| `daily[date].rounds[memberId]` `[bool×6]` (1R~6R 참석) | `teras_settings` | `key='daily_attendance_rounds'`, `value` jsonb 예: `{"2027-01-05":{"m1":[true,true,true,true,true,false]}}` — 출석한 회원의 라운드가 있을 때만 행이 있습니다 |
 | `daily[date].arrivals[memberId]` `{period, at}` | `teras_daily_forecasts` | `date, member_id, slot(am/pm/eve), updated_at` — PK(date, member_id) 회원당 하루 1건 |
 | `daily[date].results[memberId]` `{wins, losses, draws, partner, score, updatedAt}` | `teras_daily_matches` | `id('dm:날짜:회원id'), date, member_id, wins, losses, draws, partner, opponent, result, score, created_at, updated_at` |
 | `arrivalClosed {am,pm,eve}` | `teras_settings` | `key='arrival_closed'`, `value` jsonb |
 | `tournaments[]` 기본 정보 | `teras_tournaments` | `id, title, kind(regular/event), quarter, date, start_time, game_format, court_count, courts[], location, capacity, is_public, status(open/done), is_sample, notes, draw_created_at, created_at` |
-| `tournaments[].applicants[]` `{id, code, memberId, name, birthYear, gender, level, at}` | `teras_tournament_entries` | `id, tournament_id, member_id, name, is_member, birth_year, gender, level, confirm_code, created_at` |
+| `tournaments[].applicants[]` `{id, code, memberId, name, birthYear, gender, level, at, rounds[6]}` | `teras_tournament_entries` | `id, tournament_id, member_id, name, is_member, birth_year, gender, level, confirm_code, created_at` |
+| `tournaments[].applicants[].rounds[6]` (참가자 1R~6R 참석) | `teras_settings` | `key='tournament_entry_rounds'`, `value` jsonb 예: `{"t-ny":{"a123":[true,true,false,false,false,false]}}` — 라운드가 체크된 참가자가 있을 때만 행이 있습니다 |
 | `tournaments[].draw.groups[]` `{name, womenOnly, playerIds}` | `teras_tournament_groups` | `tournament_id, group_index, group_name, women_only, player_ids[], updated_at` |
-| `tournaments[].draw.matches[]` `{id, no, group, round, court, teamA, teamB, scoreA, scoreB, updatedAt}` | `teras_tournament_matches` | `id, tournament_id, group_index, group_name, no, round, court, team_a[2], team_b[2], score_a, score_b, winner(자동 계산), updated_at` |
+| `tournaments[].draw.matches[]` `{id, no, group, round, court, teamA, teamB, scoreA, scoreB, updatedAt}` | `teras_tournament_matches` | `id, tournament_id, group_index, group_name, no, round(자동: 경기 순번 / 수기: 1R~6R), court, team_a[2], team_b[2], score_a, score_b, winner(자동 계산), updated_at` — 수기로 넣은 경기도 같은 행으로 저장 |
 | `tournaments[].draw.mode` · `modeLabel` (`kdk`/`tier`/`balance`) | `teras_settings` | `key='draw_modes'`, `value` jsonb 예: `{"t-ny":"balance"}` — 대진이 있는 대회가 있을 때만 행이 있고, 행이 없으면 기본 KDK |
 | `version, year, app` | `teras_settings` | `key='app_meta'`, `value` jsonb |
 
@@ -301,6 +325,7 @@ window.TERAS_CONFIG = {
 - **입력한 내용이 사라졌어요** → 로컬 모드에서는 브라우저 방문 기록/사이트 데이터를 지웠거나 다른 기기에서 연 경우입니다. 이전 기기의 JSON 백업을 **운영자 → JSON 불러오기**로 복원하세요.
 - **시범모드에서 바꾼 값이 실제에 반영되지 않아요** → 정상입니다. 시범모드는 실제 데이터·서버와 분리되어 있으며 나가면 원래대로 돌아옵니다.
 - **운영자 로그인이 안 돼요** → 기본 PIN은 `2027` 입니다. 시범모드가 켜져 있으면 PIN 없이 운영자 화면이 열립니다.
-- **대진 자동 편성이 안 돼요** → 참가 신청자가 4명 이상인지, 대회가 공개 상태인지 확인하세요. 이미 대진이 있으면 **다른 방식으로 다시 편성**에서 방식을 고르고 **선택한 방식으로 다시 편성**을 누르세요.
+- **대진 자동 편성이 안 돼요** → 참가 신청자가 4명 이상인지, 대회가 공개 상태인지 확인하세요. 이미 대진이 있으면 **다른 방식으로 다시 편성**에서 방식을 고르고 **선택한 방식으로 다시 편성**을 누르세요. 편성 대상이 `nR`로 선택돼 있으면 그 라운드 참석자가 4명 이상인지 확인하세요(기본 `전체`).
+- **수기 대진 선수 목록이 비어 있어요** → `nR 참석자만 보기`가 켜져 있고 아무도 그 라운드를 체크하지 않았을 수 있습니다. 참가 명단에서 `1R~6R`을 체크하거나 토글을 끄세요. `새 조 만들기`에서는 아직 조에 없는 참가자만 고를 수 있고, 기존 조에서는 그 조의 선수만 고를 수 있습니다.
 - **알림·모달이 안 닫혀요** → 모달 바깥(어두운 배경)을 누르거나 `Esc` 키를 누르세요.
 - **마크가 보이지 않아요** → `index.html` 안에 data URI가 들어 있어 단독 파일로도 보입니다. `assets/teras-logo.png`·`assets/favicon.png`가 같은 폴더에 있는지 확인하세요.

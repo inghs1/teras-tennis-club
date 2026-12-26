@@ -378,6 +378,117 @@ table.data-table{width:100%;border-collapse:collapse;font-size:13.5px;min-width:
 .footer{margin-top:36px;padding:18px 0 8px;color:var(--muted);font-size:12.5px;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;border-top:1px solid var(--line)}
 .footer b{color:var(--ink)}
 
+/* ---------- 참석 라운드 (1R~6R) ---------- */
+.round-bar{display:grid;grid-template-columns:auto repeat(6,minmax(0,1fr)) auto;gap:4px;align-items:stretch;margin-top:8px}
+.rbtn{border:1px solid #cfdcd4;background:#f7faf8;border-radius:8px;padding:4px 2px;text-align:center;font-weight:800;font-size:12px;line-height:1.1;color:#40564c;min-height:36px;min-width:0;overflow:hidden}
+.rbtn b{display:block;font-size:12px;font-weight:800}
+.rbtn small{display:block;font-size:9px;font-weight:700;color:var(--muted);letter-spacing:-.2px;line-height:1.15}
+.rbtn.on{background:var(--forest);border-color:var(--forest);color:#fff}
+.rbtn.on small{color:#cbfa43}
+.rbtn-all,.rbtn-none{padding:4px 7px;font-size:11.5px;white-space:nowrap}
+.rbtn-all.on{background:var(--lime);border-color:#b6e535;color:var(--forest-dark)}
+.rbtn-none{color:#8a5a4e}
+.rbtn:hover:not(:disabled){border-color:var(--forest)}
+.rbtn:disabled{opacity:.5}
+
+/* ---------- 참가 명단 · 운영자 참가자 추가 ---------- */
+.entry-list{display:flex;flex-direction:column;gap:8px;margin-top:10px}
+.entry-row{border:1px solid #e1eae5;border-radius:10px;padding:10px 12px;background:#fff}
+.entry-head{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.entry-main{display:flex;align-items:center;gap:6px;flex-wrap:wrap;min-width:0}
+.entry-name{font-size:14.5px;letter-spacing:-.2px}
+.entry-lv{font-size:11px;font-weight:800;color:#2f5a3f;background:#eef5ef;border:1px solid #d5e3dc;border-radius:999px;padding:1px 7px;white-space:nowrap}
+.entry-guest{font-size:11px;font-weight:800;color:#6d5a19;background:#fbf6e3;border:1px solid #e6cf8d;border-radius:999px;padding:1px 7px;white-space:nowrap}
+.entry-status{font-size:11px;font-weight:700;color:var(--muted);white-space:nowrap}
+.entry-status.all{color:#1d7a46}
+.entry-status.none{color:#98a39d}
+.entry-ops{display:flex;align-items:center;gap:5px;flex-wrap:wrap}
+.entry-ops select{height:32px;border:1px solid #cfdcd4;border-radius:7px;padding:0 6px;font-size:12px;background:#fff;max-width:104px;min-width:0}
+.op-add-box{margin-top:12px;border:1px solid #d5e3dc;border-radius:11px;background:#f9fcfa;padding:10px 13px}
+.op-add-box summary{cursor:pointer;font-weight:800;font-size:13.5px;color:#2f4b40;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.op-sel-badge{font-size:11.5px;font-weight:800;background:#eaf3ee;border:1px solid #cfe0d8;border-radius:999px;padding:2px 9px;color:var(--forest);white-space:nowrap}
+.op-add-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:10px}
+.op-add-col h4{margin:0 0 6px;font-size:13.5px;color:#294b3e}
+.op-add-col .op-search{margin-top:0;max-width:none;height:38px}
+.op-member-list{max-height:230px;overflow-y:auto;border:1px solid var(--line);border-radius:9px;background:#fff;margin:8px 0;padding:2px 10px}
+.op-member-row{display:flex;align-items:center;gap:8px;padding:7px 0;border-top:1px solid #edf1ee;font-size:13px;cursor:pointer}
+.op-member-row:first-child{border-top:0}
+.op-member-row input{width:17px;height:17px;accent-color:var(--forest);flex:none}
+.op-member-row .op-m-name{font-weight:700;flex:1;min-width:0}
+.op-member-row .op-m-meta{font-size:11.5px;color:var(--muted);white-space:nowrap}
+.op-member-row.applied{color:#8b9a93;cursor:default}
+.op-member-row.applied .op-m-meta{color:#1d7a46;font-weight:800}
+.op-guest-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px}
+.op-guest-grid label{display:flex;flex-direction:column;gap:4px;font-size:12px;font-weight:700;color:#40564c}
+.op-guest-grid input,.op-guest-grid select{height:38px;border:1px solid #cfdcd4;border-radius:7px;padding:0 8px;background:#fff;width:100%;min-width:0;font-size:13px}
+
+/* ---------- 일일 라운드 ---------- */
+.daily-rounds{margin-top:18px;border-top:1px solid var(--line);padding-top:16px}
+.daily-rounds .entry-row{padding:9px 11px}
+
+/* ---------- 대진 대상 라운드 · 경기 편집 ---------- */
+.draw-round-box{margin-top:12px;border:1px solid #d5e3dc;border-radius:10px;background:#fff;padding:10px 12px}
+.draw-round-head{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.draw-round-head strong{display:inline-flex;align-items:center;gap:5px;font-size:13px;color:var(--forest)}
+.draw-round-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;margin-top:8px}
+.rtarget-btn{border:1px solid #cfdcd4;background:#f7faf8;border-radius:8px;padding:5px 2px;font-weight:800;font-size:11.5px;color:#40564c;line-height:1.15;min-width:0;overflow:hidden;text-align:center}
+.rtarget-btn b{display:block;font-size:11.5px;color:var(--forest)}
+.rtarget-btn small{display:block;font-size:9px;font-weight:700;color:var(--muted)}
+.rtarget-btn.active{background:var(--forest);border-color:var(--forest);color:#fff}
+.rtarget-btn.active b,.rtarget-btn.active small{color:var(--lime)}
+.draw-round-note{margin:8px 0 0;font-size:12px;color:var(--muted);line-height:1.5}
+.match-top{flex-wrap:wrap}
+.match-round{font-size:11px;font-weight:900;color:#31534a;background:#eef5ef;border:1px solid #d5e3dc;border-radius:999px;padding:1px 8px;white-space:nowrap}
+.match-court{flex:1;min-width:0}
+.match-ops{display:inline-flex;gap:4px;flex:none}
+.mini-btn{border:1px solid #cfdcd4;background:#fff;border-radius:7px;padding:3px 9px;font-size:11.5px;font-weight:800;color:#3c5b50}
+.mini-btn:hover{border-color:var(--forest)}
+.mini-btn.danger{color:var(--danger);border-color:#e3b5ae}
+
+/* ---------- 수기 대진 입력 ---------- */
+.manual-panel{margin-top:16px}
+.manual-head h3{margin:0;font-size:17px;display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.manual-head p{margin:6px 0 0}
+.mform-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:12px}
+.mfield{display:flex;flex-direction:column;gap:4px;font-size:12px;font-weight:700;color:#40564c;min-width:0}
+.mfield select,.mfield input{height:40px;border:1px solid #cfdcd4;border-radius:8px;padding:0 8px;background:#fff;width:100%;min-width:0;font-size:13px}
+.manual-edit-note{margin:8px 0 0;font-size:12.5px;color:#7a5b00;background:#fbf6e3;border:1px solid #ead9a0;border-radius:8px;padding:7px 10px}
+.manual-sub-label{margin:12px 0 0;font-size:12px;color:var(--muted)}
+.mslots{display:grid;grid-template-columns:1fr auto 1fr;gap:8px;align-items:stretch;margin-top:8px}
+.mslot-team{border:1px solid #dbe7df;border-radius:10px;padding:8px;background:#f8fbf9;display:flex;flex-direction:column;gap:6px;min-width:0}
+.mslot-team.a{background:#f3f9f5}
+.mslot-team.b{background:#f8f7ef}
+.mslot-team-title{display:flex;justify-content:space-between;font-size:11.5px;font-weight:800;color:#3c5b50}
+.mslot{display:flex;align-items:center;gap:6px;border:1px dashed #b9c9c0;background:#fff;border-radius:8px;padding:8px 8px;min-height:44px;text-align:left;min-width:0}
+.mslot.filled{border-style:solid;border-color:var(--forest);background:#fff}
+.mslot .mslot-tag{font-size:10.5px;font-weight:900;color:#fff;background:#557a6b;border-radius:5px;padding:1px 5px;flex:none}
+.mslot.team-a-slot.filled .mslot-tag{background:var(--forest)}
+.mslot.team-b-slot.filled .mslot-tag{background:#8a7a2c}
+.mslot .mslot-name{flex:1;min-width:0;font-weight:800;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--muted)}
+.mslot.filled .mslot-name{color:var(--ink)}
+.mslot .mslot-x{color:var(--danger);font-size:11px;flex:none}
+.vs-big{align-self:center;font-weight:900;font-size:12px;color:var(--muted)}
+.mscore-row{display:flex;align-items:flex-end;gap:8px;margin-top:10px;max-width:360px}
+.mscore-row .mscore{flex:1}
+.score-colon{padding-bottom:11px;font-weight:900;color:var(--muted)}
+.manual-actions{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.manual-save-btn{flex:1;min-height:46px;font-size:14.5px}
+.mpool-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:12px}
+.mpool-head .search-input{margin-top:0;flex:1;min-width:140px;max-width:260px}
+.toggle-line{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:800;color:#31534a;cursor:pointer;white-space:nowrap}
+.toggle-line input{width:17px;height:17px;accent-color:var(--forest)}
+.mpool-meta{font-size:12px;color:var(--muted);margin-top:6px}
+.mpool{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:6px;margin-top:8px}
+.mpick{border:1px solid #cfdcd4;background:#fff;border-radius:9px;padding:7px 8px;display:flex;flex-direction:column;gap:1px;text-align:left;min-width:0}
+.mpick:hover{border-color:var(--forest)}
+.mpick .mpick-name{font-weight:800;font-size:13.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mpick .mpick-meta{font-size:11px;color:var(--muted);font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mpick.sel-a{border-color:var(--forest);background:#eef7f1}
+.mpick.sel-b{border-color:#8a7a2c;background:#fbf7e6}
+.mpick.sel-a .mpick-meta,.mpick.sel-b .mpick-meta{color:var(--forest);font-weight:900}
+.mpool-empty{grid-column:1/-1;background:#f7f9f7;border:1px dashed #cfdcd5;border-radius:10px;padding:14px;text-align:center;font-size:12.5px;color:var(--muted);line-height:1.6}
+.mpool-guide{background:#fbf6e3;border-color:#ead9a0;color:#6b5512}
+
 @media (max-width:920px){
   .daily-play,.tab-layout{grid-template-columns:1fr}
   .stat-grid{grid-template-columns:repeat(2,1fr)}
@@ -385,6 +496,9 @@ table.data-table{width:100%;border-collapse:collapse;font-size:13.5px;min-width:
   .form-grid .span4{grid-column:span 2}
   .member-admin-row,.add-member-row{grid-template-columns:1.3fr 1fr 1fr}
   .member-admin-row .birth-col,.add-member-row .birth-col{grid-column:span 1}
+  .op-add-grid{grid-template-columns:1fr}
+  .mform-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .draw-round-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
 }
 @media (max-width:860px){
   .top-right .live{display:none}
@@ -428,6 +542,22 @@ table.data-table{width:100%;border-collapse:collapse;font-size:13.5px;min-width:
   .draw-mode-btn span{font-size:10.5px}
   .draw-mode-desc{font-size:12px}
   .daily-rank-tabs{grid-template-columns:repeat(3,1fr)}
+  .entry-row{padding:9px 9px}
+  .round-bar{gap:3px}
+  .rbtn{padding:3px 1px;min-height:34px;border-radius:7px}
+  .rbtn b{font-size:11px}
+  .rbtn small{font-size:8px}
+  .rbtn-all,.rbtn-none{padding:3px 5px;font-size:10.5px}
+  .entry-ops{width:100%}
+  .entry-ops select{flex:1;max-width:none}
+  .op-guest-grid{grid-template-columns:1fr 1fr}
+  .mform-grid{grid-template-columns:1fr 1fr}
+  .mslots{grid-template-columns:1fr}
+  .vs-big{justify-self:center}
+  .mscore-row{max-width:none}
+  .mpool{grid-template-columns:repeat(auto-fill,minmax(104px,1fr))}
+  .draw-round-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .match-ops{margin-left:auto}
 }
 
 </style>
@@ -606,6 +736,42 @@ table.data-table{width:100%;border-collapse:collapse;font-size:13.5px;min-width:
     return ap + ' ' + pad2(h12) + ':' + pad2(m);
   }
 
+  /* 참석 라운드 (1R~6R) 도우미 — teras-web 과 같은 규칙: 참석(전체) · 1R~6R 개별 · 불참(전체 해제) */
+  var ROUND_COUNT = 6;
+  function emptyRounds() { return [false, false, false, false, false, false]; }
+  function normalizeRounds(arr) {
+    var out = [];
+    for (var i = 0; i < ROUND_COUNT; i++) out.push(!!(arr && arr[i]));
+    return out;
+  }
+  function roundHasAny(r) { return !!(r && r.some(function (v) { return !!v; })); }
+  function roundCountOf(r) { var n = 0; if (r) for (var i = 0; i < r.length; i++) if (r[i]) n++; return n; }
+  function roundAllOn(r) { if (!r || r.length < ROUND_COUNT) return false; for (var i = 0; i < ROUND_COUNT; i++) if (!r[i]) return false; return true; }
+  function roundLabel(i) { return (i + 1) + 'R'; }
+  /* 대회 시작 시간 + 경기 형식(예: 30분 + 휴식 5분)으로 1R~6R 대략 시작 시각을 계산 */
+  function roundSlotMinutes(t) {
+    var fmt = String(t && t.gameFormat || '');
+    var m = /(\d+)\s*분/.exec(fmt);
+    var rest = /휴식\s*(\d+)\s*분/.exec(fmt);
+    var game = m ? Number(m[1]) : 30;
+    var gap = rest ? Number(rest[1]) : 5;
+    if (!(game > 0)) game = 30;
+    if (!(gap >= 0)) gap = 5;
+    return game + gap;
+  }
+  function roundTimeLabels(t) {
+    var mm = /^(\d{1,2}):(\d{2})$/.exec(String(t && t.time || ''));
+    if (!mm) return null;
+    var start = Number(mm[1]) * 60 + Number(mm[2]);
+    var slot = roundSlotMinutes(t);
+    var out = [];
+    for (var i = 0; i < ROUND_COUNT; i++) {
+      var v = (start + i * slot) % (24 * 60);
+      out.push(pad2(Math.floor(v / 60)) + ':' + pad2(v % 60));
+    }
+    return out;
+  }
+
   /* 시간: 시범모드 · 테스트 오버라이드 · 한국시간(KST) */
   var demo = false;
   var nowOverride = null;
@@ -716,10 +882,19 @@ table.data-table{width:100%;border-collapse:collapse;font-size:13.5px;min-width:
     var byName = {};
     st.members.forEach(function (m) { byName[m.name] = m.id; });
     var now = new Date().toISOString();
-    var day = { checks: {}, arrivals: {}, results: {} };
+    var day = { checks: {}, arrivals: {}, results: {}, rounds: {} };
     ['김효성', '박은준', '최선미', '김민우', '박희윤', '이상진', '전준호', '최정민'].forEach(function (n, i) {
       day.checks[byName[n]] = { at: now, left: n === '최정민' };
     });
+    // 시범모드 1R~6R 라운드 참석 예시
+    day.rounds[byName['김효성']] = [true, true, true, true, true, true];
+    day.rounds[byName['박은준']] = [true, true, true, false, false, false];
+    day.rounds[byName['최선미']] = [true, true, false, false, false, false];
+    day.rounds[byName['김민우']] = [true, true, true, true, false, false];
+    day.rounds[byName['박희윤']] = [false, true, true, true, true, false];
+    day.rounds[byName['이상진']] = [true, false, true, false, true, false];
+    day.rounds[byName['전준호']] = [true, true, true, true, true, true];
+    day.rounds[byName['최정민']] = [true, false, false, false, false, false];
     day.arrivals[byName['김효성']] = { period: 'am', at: now };
     day.arrivals[byName['최선미']] = { period: 'am', at: now };
     day.arrivals[byName['박은준']] = { period: 'pm', at: now };
@@ -738,13 +913,22 @@ table.data-table{width:100%;border-collapse:collapse;font-size:13.5px;min-width:
       ['박희윤', '남', 'B'], ['이상진', '남', 'B'], ['전준호', '남', 'C'], ['김성수', '남', 'C'],
       ['고혜란', '여', 'GUK'], ['김미나', '여', 'GAE']
     ];
+    // 시범모드 대회 참가자 1R~6R 참석 라운드 예시
+    var demoRounds = [
+      [true, true, true, true, true, true], [true, true, true, false, false, false],
+      [true, true, true, true, false, false], [true, true, false, false, false, false],
+      [true, true, true, true, true, false], [false, true, true, true, false, false],
+      [true, true, true, true, true, true], [true, true, true, false, false, false],
+      [true, true, true, true, true, true], [true, true, false, false, false, false],
+      [true, true, true, true, false, false]
+    ];
     demoApps.forEach(function (row, i) {
       ev.applicants.push({
         id: 'demo-' + (i + 1), code: 'DEMO' + pad2(i + 1), memberId: byName[row[0]], name: row[0],
-        gender: row[1], level: row[2], at: now
+        gender: row[1], level: row[2], at: now, rounds: normalizeRounds(demoRounds[i])
       });
     });
-    ev.applicants.push({ id: 'demo-11', code: 'DEMO11', memberId: null, name: '박서연', gender: '여', level: 'GAE', at: now });
+    ev.applicants.push({ id: 'demo-11', code: 'DEMO11', memberId: null, name: '박서연', gender: '여', level: 'GAE', at: now, rounds: normalizeRounds(demoRounds[10]) });
     return st;
   }
 
@@ -782,7 +966,7 @@ table.data-table{width:100%;border-collapse:collapse;font-size:13.5px;min-width:
       Object.keys(raw.daily).forEach(function (date) {
         if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return;
         var d = raw.daily[date] || {};
-        var day = { checks: {}, arrivals: {}, results: {} };
+        var day = { checks: {}, arrivals: {}, results: {}, rounds: {} };
         if (d.checks && typeof d.checks === 'object') {
           Object.keys(d.checks).forEach(function (mid) {
             if (!memberIds[mid]) return;
@@ -808,6 +992,14 @@ table.data-table{width:100%;border-collapse:collapse;font-size:13.5px;min-width:
               partner: String(r.partner || '').slice(0, 40), score: String(r.score || '').slice(0, 40),
               updatedAt: r.updatedAt || new Date().toISOString()
             };
+          });
+        }
+        // 일일 출석자 1R~6R 참석 라운드 (출석한 회원만 유지 · 전체 false 는 생략)
+        if (d.rounds && typeof d.rounds === 'object') {
+          Object.keys(d.rounds).forEach(function (mid) {
+            if (!memberIds[mid] || !day.checks[mid]) return;
+            var rr = normalizeRounds(d.rounds[mid]);
+            if (roundHasAny(rr)) day.rounds[mid] = rr;
           });
         }
         st.daily[date] = day;
@@ -849,6 +1041,7 @@ table.data-table{width:100%;border-collapse:collapse;font-size:13.5px;min-width:
             birthYear: (aby >= 1900 && aby <= 2025) ? aby : null,
             gender: GENDERS.indexOf(a.gender) >= 0 ? a.gender : '',
             level: normalizeLevel(a.level),
+            rounds: normalizeRounds(a.rounds),
             at: a.at || new Date().toISOString()
           });
         });
@@ -868,6 +1061,7 @@ table.data-table{width:100%;border-collapse:collapse;font-size:13.5px;min-width:
             if (!m || !Array.isArray(m.teamA) || !Array.isArray(m.teamB) || m.teamA.length !== 2 || m.teamB.length !== 2) { okDraw = false; return; }
             var ids = m.teamA.concat(m.teamB);
             for (var k = 0; k < 4; k++) if (!seenP[ids[k]]) { okDraw = false; return; }
+            if (ids[0] === ids[1] || ids[0] === ids[2] || ids[0] === ids[3] || ids[1] === ids[2] || ids[1] === ids[3] || ids[2] === ids[3]) { okDraw = false; return; }
             var mid2 = String(m.id || ('mt' + (mi + 1)));
             if (seenM[mid2]) mid2 = uid('mt');
             seenM[mid2] = true;
@@ -875,12 +1069,13 @@ table.data-table{width:100%;border-collapse:collapse;font-size:13.5px;min-width:
             var sa = sc(m.scoreA), sb = sc(m.scoreB);
             matches.push({
               id: mid2, no: toInt(m.no, 1, 999) || (mi + 1), group: toInt(m.group, 0, 99) || 0,
+              round: toInt(m.round, 1, 9) || 1,
               court: toInt(m.court, 1, 4) || 1,
               teamA: [String(m.teamA[0]), String(m.teamA[1])], teamB: [String(m.teamB[0]), String(m.teamB[1])],
               scoreA: sa, scoreB: sb, updatedAt: m.updatedAt || null
             });
           });
-          if (okDraw && groups.length && matches.length) {
+          if (okDraw && groups.length) {
             // mode 없는 구형 저장 데이터는 기본 'kdk'로 안전하게 호환
             var dmode = normalizeDrawMode(t.draw.mode);
             draw = { groups: groups, matches: matches, createdAt: t.draw.createdAt || new Date().toISOString(), mode: dmode, modeLabel: drawModeLabel(dmode) };
@@ -936,7 +1131,8 @@ table.data-table{width:100%;border-collapse:collapse;font-size:13.5px;min-width:
     return null;
   }
   function getDay(st, date, create) {
-    if (!st.daily[date] && create) st.daily[date] = { checks: {}, arrivals: {}, results: {} };
+    if (!st.daily[date] && create) st.daily[date] = { checks: {}, arrivals: {}, results: {}, rounds: {} };
+    if (st.daily[date] && !st.daily[date].rounds) st.daily[date].rounds = {};
     return st.daily[date] || null;
   }
   function canRecordToday() {
@@ -1153,7 +1349,7 @@ table.data-table{width:100%;border-collapse:collapse;font-size:13.5px;min-width:
     var a = {
       id: 'a' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
       code: genUniqueCode(t), memberId: memberId, name: name, birthYear: birthYear,
-      gender: inp.gender, level: lv, at: new Date().toISOString()
+      gender: inp.gender, level: lv, at: new Date().toISOString(), rounds: emptyRounds()
     };
     t.applicants.push(a);
     return { ok: true, applicant: a, code: a.code };
@@ -1171,6 +1367,329 @@ table.data-table{width:100%;border-collapse:collapse;font-size:13.5px;min-width:
       }
     }
     return { ok: false, error: '신청 확인 정보가 일치하지 않습니다.' };
+  }
+
+  /* =====================================================================
+     핵심 로직 — 참석 라운드(1R~6R) · 운영자 참가자 관리 · 수기 대진
+     ===================================================================== */
+  function findEntry(t, aid) {
+    if (!t || !t.applicants) return null;
+    for (var i = 0; i < t.applicants.length; i++) if (t.applicants[i].id === aid) return t.applicants[i];
+    return null;
+  }
+  function findEntryByMember(t, memberId) {
+    if (!t || !t.applicants || !memberId) return null;
+    for (var i = 0; i < t.applicants.length; i++) if (t.applicants[i].memberId === memberId) return t.applicants[i];
+    return null;
+  }
+  function entryUsedInDraw(t, aid) {
+    if (!t || !t.draw) return false;
+    var i;
+    for (i = 0; i < (t.draw.groups || []).length; i++) {
+      if ((t.draw.groups[i].playerIds || []).indexOf(aid) >= 0) return true;
+    }
+    for (i = 0; i < (t.draw.matches || []).length; i++) {
+      var m = t.draw.matches[i];
+      if (m.teamA.indexOf(aid) >= 0 || m.teamB.indexOf(aid) >= 0) return true;
+    }
+    return false;
+  }
+  function entryRoundsOf(a) { return normalizeRounds(a && a.rounds); }
+
+  /* 운영자(또는 시범모드)가 참가자를 직접 등록 — 신청 기간·공개 여부와 무관하게 정원·중복만 검사 */
+  function adminAddEntry(st, tid, inp) {
+    var t = findTournament(st, tid);
+    if (!t) return { ok: false, error: '대회를 찾을 수 없습니다.' };
+    inp = inp || {};
+    if (t.applicants.length >= t.capacity) {
+      return { ok: false, error: '정원(' + t.capacity + '명)이 가득 찼습니다. 운영자 탭에서 대회 정원을 늘리거나 기존 참가자를 정리해 주세요.' };
+    }
+    var name = '', memberId = null, birthYear = null, gender = '', level = '';
+    if (inp.isMember) {
+      var m = memberById(st, inp.memberId);
+      if (!m) return { ok: false, error: 'TeRaS 회원 명단에서 회원을 선택해 주세요.' };
+      if (findEntryByMember(t, m.id)) return { ok: false, error: '이미 참가 명단에 있는 회원입니다. (' + m.name + ')' };
+      name = m.name; memberId = m.id; birthYear = m.birthYear || null;
+      gender = m.gender || '';
+      level = normalizeLevel(m.level);
+      if (!gender && GENDERS.indexOf(inp.gender) >= 0) gender = inp.gender;
+      if (!level && inp.level) level = normalizeLevel(inp.level);
+    } else {
+      name = String(inp.name || '').trim().slice(0, 20);
+      if (name.length < 2) return { ok: false, error: '게스트 이름을 2~20자로 입력해 주세요.' };
+      for (var j = 0; j < t.applicants.length; j++) {
+        if (t.applicants[j].name === name) return { ok: false, error: '이미 참가 명단에 같은 이름이 있습니다. (' + name + ')' };
+      }
+      if (GENDERS.indexOf(inp.gender) < 0) return { ok: false, error: '성별을 선택해 주세요.' };
+      gender = inp.gender;
+      level = normalizeLevel(inp.level);
+      if (!level) return { ok: false, error: '등급을 선택해 주세요. (남 금배·은배·동배 / 여 국화·개나리)' };
+      var byRaw = String(inp.birthYear == null ? '' : inp.birthYear).trim();
+      if (byRaw !== '') {
+        var by = Number(byRaw);
+        if (!isFinite(by) || Math.floor(by) !== by || by < 1900 || by > 2025) return { ok: false, error: '출생연도는 1900~2025 사이로 입력해 주세요.' };
+        birthYear = by;
+      }
+    }
+    var a = {
+      id: 'a' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
+      code: genUniqueCode(t), memberId: memberId, name: name, birthYear: birthYear,
+      gender: gender, level: level, at: new Date().toISOString(), rounds: emptyRounds()
+    };
+    t.applicants.push(a);
+    return { ok: true, applicant: a };
+  }
+  function adminUpdateEntry(st, tid, aid, patch) {
+    var t = findTournament(st, tid);
+    if (!t) return { ok: false, error: '대회를 찾을 수 없습니다.' };
+    var a = findEntry(t, aid);
+    if (!a) return { ok: false, error: '참가자를 찾을 수 없습니다.' };
+    patch = patch || {};
+    var changed = false, levelReset = false;
+    if (Object.prototype.hasOwnProperty.call(patch, 'gender')) {
+      var g = GENDERS.indexOf(patch.gender) >= 0 ? patch.gender : '';
+      if (g !== a.gender) {
+        a.gender = g; changed = true;
+        var allowed = levelCodesForGender(a.gender);
+        if (a.level && allowed.indexOf(a.level) < 0) { a.level = ''; levelReset = true; }
+      }
+    }
+    if (Object.prototype.hasOwnProperty.call(patch, 'level')) {
+      var lv = normalizeLevel(patch.level);
+      if (lv !== a.level) { a.level = lv; changed = true; }
+    }
+    if (Object.prototype.hasOwnProperty.call(patch, 'birthYear')) {
+      var v = String(patch.birthYear == null ? '' : patch.birthYear).trim();
+      if (v === '') { if (a.birthYear != null) { a.birthYear = null; changed = true; } }
+      else {
+        var n = Number(v);
+        if (!isFinite(n) || Math.floor(n) !== n || n < 1900 || n > 2025) return { ok: false, error: '출생연도는 1900~2025 사이로 입력해 주세요.' };
+        if (a.birthYear !== n) { a.birthYear = n; changed = true; }
+      }
+    }
+    return { ok: true, changed: changed, levelReset: levelReset, applicant: a };
+  }
+  function adminDeleteEntry(st, tid, aid) {
+    var t = findTournament(st, tid);
+    if (!t) return { ok: false, error: '대회를 찾을 수 없습니다.' };
+    var idx = -1;
+    for (var i = 0; i < t.applicants.length; i++) if (t.applicants[i].id === aid) { idx = i; break; }
+    if (idx < 0) return { ok: false, error: '참가자를 찾을 수 없습니다.' };
+    if (entryUsedInDraw(t, aid)) {
+      return { ok: false, error: '대진표에 포함된 참가자는 삭제할 수 없습니다. 대진표에서 먼저 해당 경기를 수정·삭제하거나 「대진 삭제」 후 다시 시도해 주세요.' };
+    }
+    var removed = t.applicants.splice(idx, 1)[0];
+    return { ok: true, applicant: removed };
+  }
+
+  /* 대회 참가자 1R~6R 참석 체크 */
+  function toggleEntryRound(st, tid, aid, idx) {
+    var t = findTournament(st, tid);
+    if (!t) return { ok: false, error: '대회를 찾을 수 없습니다.' };
+    var a = findEntry(t, aid);
+    if (!a) return { ok: false, error: '참가자를 찾을 수 없습니다.' };
+    var i = Number(idx);
+    if (!(i >= 0 && i < ROUND_COUNT)) return { ok: false, error: '라운드는 1R~6R 중에서 선택할 수 있습니다.' };
+    var r = entryRoundsOf(a);
+    r[i] = !r[i];
+    a.rounds = r;
+    return { ok: true, rounds: r, on: r[i] };
+  }
+  function setEntryRounds(st, tid, aid, mode) {
+    var t = findTournament(st, tid);
+    if (!t) return { ok: false, error: '대회를 찾을 수 없습니다.' };
+    var a = findEntry(t, aid);
+    if (!a) return { ok: false, error: '참가자를 찾을 수 없습니다.' };
+    var r = emptyRounds();
+    if (mode === 'all') { for (var i = 0; i < ROUND_COUNT; i++) r[i] = true; }
+    else if (mode !== 'none') return { ok: false, error: '잘못된 요청입니다.' };
+    a.rounds = r;
+    return { ok: true, rounds: r };
+  }
+  function applicantsForRound(t, roundNo) {
+    if (!t) return [];
+    var rn = toInt(roundNo, 1, ROUND_COUNT);
+    if (!rn) return t.applicants.slice();
+    return t.applicants.filter(function (a) { return !!(a.rounds && a.rounds[rn - 1]); });
+  }
+  function roundAttendingCount(t, roundNo) { return applicantsForRound(t, roundNo).length; }
+
+  /* 일일 출석자 1R~6R 참석 체크 */
+  function dayRoundsOf(st, date, mid) {
+    var day = getDay(st, date, false);
+    if (!day || !day.rounds) return emptyRounds();
+    return normalizeRounds(day.rounds[mid]);
+  }
+  function toggleDayRound(st, date, mid, idx) {
+    var day = getDay(st, date, false);
+    if (!day || !day.checks || !day.checks[mid]) return { ok: false, error: '오늘 출석 체크한 회원만 라운드 참석을 체크할 수 있습니다.' };
+    var i = Number(idx);
+    if (!(i >= 0 && i < ROUND_COUNT)) return { ok: false, error: '라운드는 1R~6R 중에서 선택할 수 있습니다.' };
+    var r = dayRoundsOf(st, date, mid);
+    r[i] = !r[i];
+    if (roundHasAny(r)) { if (!day.rounds) day.rounds = {}; day.rounds[mid] = r; }
+    else if (day.rounds) delete day.rounds[mid];
+    return { ok: true, rounds: r, on: r[i] };
+  }
+  function setDayRounds(st, date, mid, mode) {
+    var day = getDay(st, date, false);
+    if (!day || !day.checks || !day.checks[mid]) return { ok: false, error: '오늘 출석 체크한 회원만 라운드 참석을 체크할 수 있습니다.' };
+    var r = emptyRounds();
+    if (mode === 'all') { for (var i = 0; i < ROUND_COUNT; i++) r[i] = true; }
+    else if (mode !== 'none') return { ok: false, error: '잘못된 요청입니다.' };
+    if (!day.rounds) day.rounds = {};
+    if (roundHasAny(r)) day.rounds[mid] = r; else delete day.rounds[mid];
+    return { ok: true, rounds: r };
+  }
+
+  /* ---------- 수기 대진 (기존 draw.groups · draw.matches 배열에 그대로 저장) ---------- */
+  function findMatchInDraw(draw, id) {
+    if (!draw || !draw.matches) return null;
+    for (var i = 0; i < draw.matches.length; i++) if (draw.matches[i].id === id) return draw.matches[i];
+    return null;
+  }
+  function nextGroupName(t) {
+    var used = {};
+    (t && t.draw ? t.draw.groups || [] : []).forEach(function (g) { used[g.name] = true; });
+    for (var i = 0; i < 26; i++) {
+      var nm = String.fromCharCode(65 + i) + '조';
+      if (!used[nm]) return nm;
+    }
+    var n = 1;
+    while (used['새 조 ' + n]) n++;
+    return '새 조 ' + n;
+  }
+  function parseManualScore(a, b) {
+    var sa = String(a == null ? '' : a).trim(), sb = String(b == null ? '' : b).trim();
+    if (sa === '' && sb === '') return { scoreA: null, scoreB: null };
+    if (sa === '' || sb === '') return { error: '양 팀 점수를 모두 입력하거나 둘 다 비우고 저장해 주세요.' };
+    var na = Number(sa), nb = Number(sb);
+    if (!isFinite(na) || !isFinite(nb) || Math.floor(na) !== na || Math.floor(nb) !== nb || na < 0 || na > 99 || nb < 0 || nb > 99) {
+      return { error: '점수는 0~99 정수로 입력해 주세요.' };
+    }
+    if (na === nb) return { error: '동점은 입력할 수 없습니다. 승패가 나는 점수를 입력해 주세요.' };
+    return { scoreA: na, scoreB: nb };
+  }
+  /* 경기가 모두 사라진 조를 정리하고 group 인덱스를 다시 맞춘다 */
+  function pruneDrawGroups(draw) {
+    if (!draw) return;
+    var used = {};
+    (draw.matches || []).forEach(function (m) { used[Number(m.group) || 0] = true; });
+    var map = {}, groups = [];
+    (draw.groups || []).forEach(function (g, i) {
+      if (used[i]) { map[i] = groups.length; groups.push(g); }
+    });
+    (draw.matches || []).forEach(function (m) {
+      var old = Number(m.group) || 0;
+      if (map[old] != null) m.group = map[old];
+    });
+    draw.groups = groups;
+  }
+  /* inp: { group: 'new' | 0..N, newGroupName, round 1~6, court, teamA:[2], teamB:[2], scoreA, scoreB } */
+  function manualAddMatch(st, tid, inp) {
+    inp = inp || {};
+    var t = findTournament(st, tid);
+    if (!t) return { ok: false, error: '대회를 찾을 수 없습니다.' };
+    var teamA = (inp.teamA || []).map(String), teamB = (inp.teamB || []).map(String);
+    if (teamA.length !== 2 || teamB.length !== 2 || !teamA[0] || !teamA[1] || !teamB[0] || !teamB[1]) {
+      return { ok: false, error: 'A팀 2명, B팀 2명을 모두 선택해 주세요.' };
+    }
+    var ids = teamA.concat(teamB);
+    var uniq = {};
+    ids.forEach(function (x) { uniq[x] = true; });
+    if (Object.keys(uniq).length !== 4) return { ok: false, error: '같은 선수를 두 번 선택할 수 없습니다. 4명을 서로 다르게 선택해 주세요.' };
+    for (var i = 0; i < 4; i++) if (!drawParticipant(t, ids[i])) return { ok: false, error: '참가 명단에 없는 선수가 포함되어 있습니다.' };
+    var roundNo = toInt(inp.round, 1, ROUND_COUNT) || 1;
+    var courts = (t.courts && t.courts.length) ? t.courts : [1];
+    var court = toInt(inp.court, 1, 4);
+    if (court === null || courts.indexOf(court) < 0) court = courts[0];
+    var sc = parseManualScore(inp.scoreA, inp.scoreB);
+    if (sc.error) return { ok: false, error: sc.error };
+
+    if (!t.draw) {
+      var dmode = normalizeDrawMode(ui.drawMode);
+      t.draw = { groups: [], matches: [], createdAt: new Date().toISOString(), mode: dmode, modeLabel: drawModeLabel(dmode) };
+    }
+    var draw = t.draw;
+    var gi;
+    var groupSel = inp.group;
+    if (groupSel === 'new' || groupSel === null || groupSel === undefined || groupSel === '') {
+      var existing = draw.groups || [];
+      var name = String(inp.newGroupName || '').trim().slice(0, 24);
+      if (name) {
+        for (var d = 0; d < existing.length; d++) if (existing[d].name === name) return { ok: false, error: '같은 이름의 조가 이미 있습니다. (' + name + ')' };
+      } else {
+        name = nextGroupName(t);
+      }
+      var inAny = {};
+      existing.forEach(function (g) { (g.playerIds || []).forEach(function (pid) { inAny[pid] = true; }); });
+      for (var k = 0; k < 4; k++) {
+        if (inAny[ids[k]]) return { ok: false, error: '이미 다른 조에 편성된 선수는 새 조에 넣을 수 없습니다. 기존 조를 선택해 주세요.' };
+      }
+      gi = draw.groups.length;
+      draw.groups.push({ name: name, womenOnly: false, playerIds: ids.slice() });
+    } else {
+      gi = toInt(groupSel, 0, 99);
+      if (gi === null || !draw.groups[gi]) return { ok: false, error: '조를 선택해 주세요.' };
+      var roster = draw.groups[gi].playerIds || [];
+      for (var r2 = 0; r2 < 4; r2++) {
+        if (roster.indexOf(ids[r2]) < 0) return { ok: false, error: '『' + draw.groups[gi].name + '』 조에 속한 선수만 선택할 수 있습니다.' };
+      }
+    }
+    var maxNo = 0;
+    (draw.matches || []).forEach(function (m) { if ((m.no || 0) > maxNo) maxNo = m.no || 0; });
+    var match = {
+      id: 'mt' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
+      no: maxNo + 1, group: gi, round: roundNo, court: court,
+      teamA: [teamA[0], teamA[1]], teamB: [teamB[0], teamB[1]],
+      scoreA: sc.scoreA, scoreB: sc.scoreB, updatedAt: new Date().toISOString()
+    };
+    draw.matches.push(match);
+    return { ok: true, match: match };
+  }
+  /* inp: { round, court, teamA, teamB, scoreA, scoreB } — 조(group)는 바꿀 수 없다 */
+  function manualUpdateMatch(st, tid, matchId, inp) {
+    inp = inp || {};
+    var t = findTournament(st, tid);
+    if (!t || !t.draw) return { ok: false, error: '대진표를 찾을 수 없습니다.' };
+    var m = findMatchInDraw(t.draw, matchId);
+    if (!m) return { ok: false, error: '경기를 찾을 수 없습니다.' };
+    var g = t.draw.groups[m.group];
+    if (!g) return { ok: false, error: '조를 찾을 수 없습니다.' };
+    var teamA = (inp.teamA || m.teamA || []).map(String), teamB = (inp.teamB || m.teamB || []).map(String);
+    if (teamA.length !== 2 || teamB.length !== 2 || !teamA[0] || !teamA[1] || !teamB[0] || !teamB[1]) {
+      return { ok: false, error: 'A팀 2명, B팀 2명을 모두 선택해 주세요.' };
+    }
+    var ids = teamA.concat(teamB);
+    var uniq = {};
+    ids.forEach(function (x) { uniq[x] = true; });
+    if (Object.keys(uniq).length !== 4) return { ok: false, error: '같은 선수를 두 번 선택할 수 없습니다. 4명을 서로 다르게 선택해 주세요.' };
+    var roster = g.playerIds || [];
+    for (var i = 0; i < 4; i++) {
+      if (roster.indexOf(ids[i]) < 0) return { ok: false, error: '『' + g.name + '』 조에 속한 선수만 선택할 수 있습니다.' };
+    }
+    var roundNo = toInt(inp.round, 1, 9) || Number(m.round) || 1;
+    var courts = (t.courts && t.courts.length) ? t.courts : [1];
+    var court = toInt(inp.court, 1, 4);
+    if (court === null || courts.indexOf(court) < 0) court = courts[0];
+    var sc = parseManualScore(inp.scoreA, inp.scoreB);
+    if (sc.error) return { ok: false, error: sc.error };
+    m.teamA = [teamA[0], teamA[1]]; m.teamB = [teamB[0], teamB[1]];
+    m.round = roundNo; m.court = court;
+    m.scoreA = sc.scoreA; m.scoreB = sc.scoreB;
+    m.updatedAt = new Date().toISOString();
+    return { ok: true, match: m };
+  }
+  function deleteMatch(st, tid, matchId) {
+    var t = findTournament(st, tid);
+    if (!t || !t.draw) return { ok: false, error: '대진표를 찾을 수 없습니다.' };
+    var idx = -1;
+    for (var i = 0; i < t.draw.matches.length; i++) if (t.draw.matches[i].id === matchId) { idx = i; break; }
+    if (idx < 0) return { ok: false, error: '경기를 찾을 수 없습니다.' };
+    var removed = t.draw.matches.splice(idx, 1)[0];
+    pruneDrawGroups(t.draw);
+    if (!t.draw.matches.length || !t.draw.groups.length) t.draw = null;
+    return { ok: true, removed: removed, drawCleared: !t.draw };
   }
 
   /* =====================================================================
@@ -1532,12 +2051,16 @@ table.data-table{width:100%;border-collapse:collapse;font-size:13.5px;min-width:
     var t = findTournament(st, tid);
     if (!t) return { ok: false, error: '대회를 찾을 수 없습니다.' };
     if (t.draw && !opts.replace) return { ok: false, error: '이미 대진이 확정된 대회입니다.' };
-    if (t.applicants.length < 4) return { ok: false, error: info.label + ' 대진을 편성하려면 최소 4명이 필요합니다.' };
+    var roundNo = toInt(opts.round, 1, ROUND_COUNT) || 0;
+    var pool = roundNo ? t.applicants.filter(function (a) { return !!(a.rounds && a.rounds[roundNo - 1]); }) : t.applicants;
+    if (pool.length < 4) {
+      return { ok: false, error: info.label + ' 대진을 편성하려면 최소 4명이 필요합니다.' + (roundNo ? ' (' + roundNo + 'R 참석자 ' + pool.length + '명)' : '') };
+    }
     if (t.applicants.length > t.capacity) return { ok: false, error: '참가 인원이 정원을 초과했습니다.' };
     var drawAt = new Date().toISOString();
     var memberMap = {};
     st.members.forEach(function (m) { memberMap[m.id] = m; });
-    var players = t.applicants.map(function (a, i) {
+    var players = pool.map(function (a, i) {
       var mem = a.memberId ? memberMap[a.memberId] : null;
       return {
         id: a.id, name: a.name, gender: a.gender, level: a.level,
@@ -1742,7 +2265,12 @@ table.data-table{width:100%;border-collapse:collapse;font-size:13.5px;min-width:
     modalPeriod: null,
     adminEditId: null,
     drawMode: 'kdk',
-    drawModeTid: null
+    drawModeTid: null,
+    drawRound: 0,
+    opSelected: {},
+    opSearch: '',
+    opAddOpen: false,
+    manual: { editId: null, group: null, newGroupName: '', round: 1, court: 1, slots: [null, null, null, null], scoreA: '', scoreB: '', search: '', onlyAttending: true }
   };
 
   function currentTournament(st) {
@@ -1873,11 +2401,30 @@ table.data-table{width:100%;border-collapse:collapse;font-size:13.5px;min-width:
     dl.innerHTML = state.members.map(function (m) { return '<option value="' + esc(m.name) + '"></option>'; }).join('');
   }
 
+  /* 1R~6R 라운드 버튼 묶음 — 참석(전체) · 1R~6R 개별(시간 힌트 포함) · 불참(전체 해제) */
+  function buildRoundBarHTML(opts) {
+    var rounds = normalizeRounds(opts.rounds);
+    var hints = opts.hints || null;
+    var dis = opts.disabled ? ' disabled' : '';
+    var attrs = opts.attrs || '';
+    var all = roundAllOn(rounds);
+    var html = '<div class="round-bar" role="group" aria-label="' + esc(opts.ariaName) + ' 1R~6R 참석">';
+    html += '<button type="button" class="rbtn rbtn-all' + (all ? ' on' : '') + '" data-action="' + opts.allAction + '" ' + attrs + dis + ' aria-pressed="' + (all ? 'true' : 'false') + '" title="1R~6R 전체 선택">참석</button>';
+    for (var i = 0; i < ROUND_COUNT; i++) {
+      var on = !!rounds[i];
+      var hint = hints ? hints[i] : '';
+      html += '<button type="button" class="rbtn' + (on ? ' on' : '') + '" data-action="' + opts.action + '" ' + attrs + ' data-round="' + i + '"' + dis + ' aria-pressed="' + (on ? 'true' : 'false') + '" aria-label="' + esc(opts.ariaName) + ' ' + (i + 1) + '라운드' + (hint ? ' ' + hint : '') + '"><b>' + (i + 1) + 'R</b>' + (hint ? '<small>' + hint + '</small>' : '') + '</button>';
+    }
+    html += '<button type="button" class="rbtn rbtn-none" data-action="' + opts.noneAction + '" ' + attrs + dis + ' aria-pressed="false" title="1R~6R 전체 해제">불참</button>';
+    html += '</div>';
+    return html;
+  }
+
   function renderCheckin() {
     var el = document.getElementById('checkinPanel');
     if (!el) return;
     var date = todayStr();
-    var day = getDay(state, date, false) || { checks: {}, arrivals: {}, results: {} };
+    var day = getDay(state, date, false) || { checks: {}, arrivals: {}, results: {}, rounds: {} };
     var canRec = canRecordToday();
     var checkedIds = Object.keys(day.checks);
     var attendees = onCourtList(state, date);
@@ -1912,6 +2459,30 @@ table.data-table{width:100%;border-collapse:collapse;font-size:13.5px;min-width:
         '<strong>' + PERIODS[p].label + '</strong><small>' + lists[p].length + '명' + (closed ? ' <span class="arrival-closed">· 마감</span>' : '') + '</small></button></div>';
     }).join('');
 
+    var roundIds = checkedIds.filter(function (mid) { return !!memberById(state, mid); });
+    roundIds.sort(function (a, b) {
+      var ma = memberById(state, a), mb = memberById(state, b);
+      return cmpName(ma ? ma.name : '', mb ? mb.name : '');
+    });
+    var roundChecked = roundIds.filter(function (mid) { return roundHasAny(dayRoundsOf(state, date, mid)); }).length;
+    var dayRoundsHtml;
+    if (!roundIds.length) {
+      dayRoundsHtml = '<div class="empty-box">' + (!canRec ? '2027년부터 오늘 출석한 회원의 1R~6R 참석 라운드를 체크할 수 있습니다.' : '출석 체크한 회원이 나타나면 1R~6R 참석 라운드를 체크할 수 있습니다.') + '</div>';
+    } else {
+      dayRoundsHtml = '<div class="entry-list">' + roundIds.map(function (mid) {
+        var mem = memberById(state, mid);
+        var rr = dayRoundsOf(state, date, mid);
+        var n = roundCountOf(rr);
+        var stTxt = n === ROUND_COUNT ? '전체 참석' : (n > 0 ? n + '개 라운드 참석' : '미체크');
+        return '<div class="entry-row day-round-row" data-mid="' + esc(mid) + '">' +
+          '<div class="entry-head"><div class="entry-main"><b class="entry-name">' + esc(mem.name) + '</b>' +
+          (day.checks[mid] && day.checks[mid].left ? '<span class="entry-lv">귀가</span>' : '') +
+          '<span class="entry-status' + (n === ROUND_COUNT ? ' all' : (n ? '' : ' none')) + '">' + stTxt + '</span></div></div>' +
+          buildRoundBarHTML({ rounds: rr, action: 'day-round', allAction: 'day-round-all', noneAction: 'day-round-none', attrs: 'data-mid="' + esc(mid) + '"', ariaName: mem.name, disabled: !canRec }) +
+          '</div>';
+      }).join('') + '</div>';
+    }
+
     el.innerHTML =
       '<div class="daily-head"><div><h2>' + ic('calendar', 21) + ' 오늘의 테니스</h2>' +
       '<p>코트 도착 시 출석 체크, 경기가 끝나면 결과를 저장하세요.</p></div>' +
@@ -1923,6 +2494,10 @@ table.data-table{width:100%;border-collapse:collapse;font-size:13.5px;min-width:
       '<button type="button" class="daily-check-button" data-action="daily-check"' + (!canRec ? ' disabled' : '') + '>' + ic('check', 17) + '출석 체크</button></div>' +
       '<div class="daily-today-list"><h3>' + ic('users', 16) + ' 지금 코트에 있는 사람 <span>' + attendees.length + '명</span></h3>' +
       '<p class="daily-attendance-instruction">이름을 누르고 경기결과를 입력하세요.' + (!canRec && date < SEASON_START ? ' (2027년 1월 1일부터 기록)' : '') + '</p>' + chips + '</div>' +
+      '<section class="daily-rounds" aria-label="오늘의 1R~6R 참석 라운드">' +
+      '<div class="daily-arrival-heading"><h3>' + ic('clock', 18) + ' 오늘 1R~6R 참석 라운드</h3><span>' + roundChecked + '명 체크</span></div>' +
+      '<p class="daily-attendance-instruction">참석할 라운드를 체크하세요. <b>참석</b>은 1R~6R 전체, <b>불참</b>은 전체 해제입니다.' + (!canRec && date < SEASON_START ? ' (2027년 1월 1일부터 기록)' : '') + '</p>' +
+      dayRoundsHtml + '</section>' +
       '<section class="daily-arrival" aria-label="오늘 출석 예고">' +
       '<div class="daily-arrival-heading"><h3>' + ic('clock', 18) + ' 몇 시에 만날까?</h3><span>' + arrivalTotal + '명 예고</span></div>' +
       '<p class="daily-attendance-instruction">시간대를 누르고 본인 이름을 입력하세요.</p>' +
@@ -1979,6 +2554,73 @@ table.data-table{width:100%;border-collapse:collapse;font-size:13.5px;min-width:
   /* =====================================================================
      렌더링 — 대회 영역
      ===================================================================== */
+  /* 대회 참가 명단 — 각 참가자의 1R~6R 참석 라운드 + (운영자) 성별·등급 빠른 수정·삭제 */
+  function buildEntryListHTML(t) {
+    if (!t.applicants.length) return '<p class="apply-note">아직 참가자가 없습니다. 첫 참가자가 되어 보세요.</p>';
+    var manage = canManage();
+    var hints = roundTimeLabels(t);
+    return '<div class="entry-list">' + t.applicants.map(function (a) {
+      var rounds = normalizeRounds(a.rounds);
+      var n = roundCountOf(rounds);
+      var stTxt = n === ROUND_COUNT ? '전체 참석' : (n > 0 ? n + '개 라운드 참석' : '미체크');
+      var ops = '';
+      if (manage) {
+        var gOpts = '<option value="">성별 —</option>' + GENDERS.map(function (g) { return '<option value="' + g + '"' + (a.gender === g ? ' selected' : '') + '>' + g + '</option>'; }).join('');
+        ops = '<div class="entry-ops">' +
+          '<select data-entry-field="gender" data-aid="' + esc(a.id) + '" aria-label="' + esc(a.name) + ' 성별">' + gOpts + '</select>' +
+          '<select data-entry-field="level" data-aid="' + esc(a.id) + '" aria-label="' + esc(a.name) + ' 등급">' + levelOptionList(a.level, a.gender, '등급 —') + '</select>' +
+          '<button type="button" class="btn btn-sm btn-danger" data-action="admin-delete-entry" data-aid="' + esc(a.id) + '">삭제</button></div>';
+      }
+      return '<div class="entry-row" data-aid="' + esc(a.id) + '">' +
+        '<div class="entry-head"><div class="entry-main"><b class="entry-name">' + esc(a.name) + '</b>' +
+        '<span class="entry-lv">' + esc(levelLabel(a.level) || '등급 —') + '</span>' +
+        (a.memberId ? '' : '<span class="entry-guest">게스트</span>') +
+        '<span class="entry-status' + (n === ROUND_COUNT ? ' all' : (n ? '' : ' none')) + '">' + stTxt + '</span></div>' + ops + '</div>' +
+        buildRoundBarHTML({ rounds: rounds, action: 'entry-round', allAction: 'entry-round-all', noneAction: 'entry-round-none', attrs: 'data-aid="' + esc(a.id) + '"', ariaName: a.name, hints: hints }) +
+        '</div>';
+    }).join('') + '</div>';
+  }
+
+  function buildOpMemberRowsHTML(t, q) {
+    var ql = String(q || '').trim();
+    var rows = state.members.filter(function (m) { return !ql || m.name.indexOf(ql) >= 0; }).map(function (m) {
+      var already = !!findEntryByMember(t, m.id);
+      var checked = !already && !!ui.opSelected[m.id];
+      var meta = already ? '신청됨' : ((m.gender ? m.gender : '성별 —') + ' · ' + (m.level ? levelLabel(m.level) : '등급 —'));
+      return '<label class="op-member-row' + (already ? ' applied' : '') + '">' +
+        '<input type="checkbox" data-op-member="' + esc(m.id) + '"' + (already ? ' disabled' : '') + (checked ? ' checked' : '') + '>' +
+        '<span class="op-m-name">' + esc(m.name) + '</span>' +
+        '<span class="op-m-meta">' + esc(meta) + '</span></label>';
+    }).join('');
+    return rows || '<p class="admin-note">검색된 회원이 없습니다.</p>';
+  }
+
+  function buildOperatorEntryBoxHTML(t) {
+    var remain = Math.max(0, t.capacity - t.applicants.length);
+    var selCount = 0;
+    Object.keys(ui.opSelected).forEach(function (k) { if (ui.opSelected[k]) selCount++; });
+    var genderOpts = '<option value="">선택</option>' + GENDERS.map(function (g) { return '<option value="' + g + '">' + g + '</option>'; }).join('');
+    return '<details class="op-add-box"' + (ui.opAddOpen ? ' open' : '') + '>' +
+      '<summary>운영자 참가자 직접 추가 — 클럽 회원 선택 · 게스트 입력 <span class="op-sel-badge">' + t.applicants.length + ' / ' + t.capacity + '명</span></summary>' +
+      (remain === 0 ? '<div class="warn-line">정원(' + t.capacity + '명)이 가득 찼습니다. 새 참가자를 추가하려면 운영자 탭에서 대회 정원을 늘리거나 기존 참가자를 정리해 주세요.</div>' : '') +
+      '<div class="op-add-grid">' +
+      '<div class="op-add-col"><h4>① 클럽 회원 명단에서 추가 (' + state.members.length + '명)</h4>' +
+      '<input class="search-input op-search" id="opMemberSearch" type="search" placeholder="회원 이름 검색" aria-label="회원 검색" value="' + esc(ui.opSearch || '') + '">' +
+      '<div class="op-member-list" id="opMemberList">' + buildOpMemberRowsHTML(t, ui.opSearch || '') + '</div>' +
+      '<button type="button" class="btn btn-primary btn-sm" data-action="op-add-members" id="opAddMembersBtn"><span id="opAddMembersLabel">선택한 회원 참가 등록 (' + selCount + '명)</span></button>' +
+      '<p class="admin-note">이미 신청된 회원은 ‘신청됨’으로 표시되고 중복 등록되지 않습니다. 성별·등급이 비어 있는 회원은 등록 후 오른쪽 참가자 명단에서 바로 수정할 수 있습니다.</p></div>' +
+      '<div class="op-add-col"><h4>② 게스트(비회원) 직접 입력 추가</h4>' +
+      '<div class="op-guest-grid">' +
+      '<label>이름 (필수)<input id="opGuestName" type="text" maxlength="20" placeholder="게스트 이름"></label>' +
+      '<label>성별<select id="opGuestGender" aria-label="게스트 성별">' + genderOpts + '</select></label>' +
+      '<label>등급<select id="opGuestLevel" aria-label="게스트 등급">' + levelOptionList('', '', '선택') + '</select></label>' +
+      '<label>출생연도 (선택)<input id="opGuestBirth" type="number" min="1900" max="2025" placeholder="예: 1980"></label>' +
+      '</div>' +
+      '<button type="button" class="btn btn-primary btn-sm" data-action="op-add-guest">게스트 참가 등록</button>' +
+      '<p class="admin-note">등급 — 남 금배·은배·동배 / 여 국화·개나리 (성별을 바꾸면 등급 선택지가 바뀝니다). 게스트는 연간 순위에서 제외됩니다.</p></div>' +
+      '</div></details>';
+  }
+
   function buildApplyPanel(t) {
     var as = applyStatus(t);
     var remain = Math.max(0, t.capacity - t.applicants.length);
@@ -1994,10 +2636,8 @@ table.data-table{width:100%;border-collapse:collapse;font-size:13.5px;min-width:
     var levelOpts = levelOptionList('', '', '선택');
 
     var chips = t.applicants.length
-      ? '<div class="member-chips">' + t.applicants.map(function (a) {
-        return '<span class="chip' + (a.memberId ? '' : ' guest') + '">' + esc(a.name) + '<span class="lv">' + esc(levelLabel(a.level) || '—') + (a.memberId ? '' : ' · 게스트') + '</span></span>';
-      }).join('') + '</div>'
-      : '<p class="apply-note">아직 신청자가 없습니다. 첫 참가자가 되어 보세요.</p>';
+      ? '<p class="apply-note">각 참가자 줄의 <b>1R~6R</b> 버튼으로 참석 시간을 체크하세요. <b>참석</b>은 전체, <b>불참</b>은 전체 해제입니다.</p>'
+      : '';
 
     var recent = loadRecentCodes().filter(function (c) { return c.tid === t.id; });
     var recentHtml = recent.length
@@ -2028,7 +2668,10 @@ table.data-table{width:100%;border-collapse:collapse;font-size:13.5px;min-width:
       '<div class="cancel-row"><input id="cancelCode" maxlength="10" placeholder="신청 확인 코드" aria-label="신청 확인 코드">' +
       '<button type="button" data-action="cancel-apply">신청 취소</button></div>' + recentHtml +
       '<p class="apply-note">대진 확정 전까지 신청 확인 코드로 취소할 수 있습니다. 취소하면 정원이 다시 열립니다.</p></details>' +
-      '<div class="apply-members"><h3>' + ic('clipboard', 16) + ' 참가 명단 ' + t.applicants.length + '명</h3>' + chips + '</div>' +
+      '<div class="apply-members"><h3>' + ic('clipboard', 16) + ' 참가 명단 ' + t.applicants.length + '명</h3>' + chips +
+      '<div id="entryListBox">' + buildEntryListHTML(t) + '</div>' +
+      (canManage() ? buildOperatorEntryBoxHTML(t) : '') +
+      '</div>' +
       '</section>';
   }
 
@@ -2119,6 +2762,25 @@ table.data-table{width:100%;border-collapse:collapse;font-size:13.5px;min-width:
   }
   function fmtBalanceNum(v) { return String(Math.round(v * 100) / 100); }
 
+  /* 자동 대진 편성 대상 — 전체 참가자 또는 nR 참석 체크된 참가자만 */
+  function buildDrawRoundTargetHTML(t) {
+    var cur = toInt(ui.drawRound, 0, ROUND_COUNT) || 0;
+    var hints = roundTimeLabels(t);
+    var html = '<div class="draw-round-box"><div class="draw-round-head"><strong>' + ic('users', 14) + ' 편성 대상 참가자</strong>' +
+      '<span class="muted">전체 또는 라운드 참석자만으로 자동 대진 편성</span></div>' +
+      '<div class="draw-round-grid" role="radiogroup" aria-label="편성 대상">';
+    html += '<button type="button" class="rtarget-btn' + (cur === 0 ? ' active' : '') + '" data-action="draw-round" data-round="0" role="radio" aria-checked="' + (cur === 0 ? 'true' : 'false') + '">전체<b>' + t.applicants.length + '명</b></button>';
+    for (var i = 0; i < ROUND_COUNT; i++) {
+      var n = roundAttendingCount(t, i + 1);
+      html += '<button type="button" class="rtarget-btn' + (cur === i + 1 ? ' active' : '') + '" data-action="draw-round" data-round="' + (i + 1) + '" role="radio" aria-checked="' + (cur === i + 1 ? 'true' : 'false') + '" aria-label="' + (i + 1) + 'R 참석자만' + (hints ? ' ' + hints[i] : '') + '">' + (i + 1) + 'R<b>' + n + '명</b>' + (hints ? '<small>' + hints[i] + '</small>' : '') + '</button>';
+    }
+    html += '</div>';
+    if (cur > 0) html += '<p class="draw-round-note">' + cur + 'R 참석 체크된 참가자 ' + roundAttendingCount(t, cur) + '명만 편성합니다. 참석 체크는 위 「참가 명단」의 1R~6R 버튼에서 할 수 있습니다.</p>';
+    else html += '<p class="draw-round-note">전체 참가자 ' + t.applicants.length + '명 기준으로 편성합니다. 라운드 참석자만 편성하려면 1R~6R 중 하나를 고르세요.</p>';
+    html += '</div>';
+    return html;
+  }
+
   function buildDrawModePicker(t) {
     var manage = canManage();
     var cur = normalizeDrawMode(ui.drawMode);
@@ -2129,14 +2791,180 @@ table.data-table{width:100%;border-collapse:collapse;font-size:13.5px;min-width:
     }).join('');
     var info = drawModeInfo(cur);
     var hasDraw = !!t.draw;
+    var targetCount = (toInt(ui.drawRound, 0, ROUND_COUNT) || 0) > 0 ? roundAttendingCount(t, ui.drawRound) : t.applicants.length;
     return '<div class="draw-mode-box" aria-label="대진 편성 방식 선택">' +
       '<div class="draw-mode-head"><strong>' + ic('settings', 15) + (hasDraw ? ' 다른 방식으로 다시 편성' : ' 대진 편성 방식') + '</strong>' +
       '<span class="muted">3가지 중 하나를 고르세요</span></div>' +
       '<div class="draw-mode-grid" role="radiogroup" aria-label="대진 편성 방식">' + btns + '</div>' +
       '<p class="draw-mode-desc"><b>' + esc(info.label) + '</b> · ' + esc(info.desc) + '</p>' +
+      buildDrawRoundTargetHTML(t) +
       (manage ? '<div class="draw-actions"><button type="button" class="btn btn-lime draw-main-btn" data-action="' + (hasDraw ? 'draw-regenerate' : 'draw-generate') + '">' +
-        ic('clipboard', 16) + ' 선택한 방식으로 ' + (hasDraw ? '다시 편성' : '자동 편성') + ' (' + t.applicants.length + '명)</button></div>' : '') +
+        ic('clipboard', 16) + ' 선택한 방식으로 ' + (hasDraw ? '다시 편성' : '자동 편성') + ' (' + targetCount + '명)</button></div>' : '') +
       '</div>';
+  }
+
+  /* ---------- 수기 대진 입력 UI ---------- */
+  function effectiveManualGroup(t) {
+    if (ui.manual.editId) {
+      var em = findMatchInDraw(t.draw, ui.manual.editId);
+      if (em) return String(em.group);
+    }
+    var g = ui.manual.group;
+    if (g === 'new') return 'new';
+    if (g !== null && g !== '' && g !== undefined && t.draw && t.draw.groups[Number(g)]) return String(Number(g));
+    return (t.draw && t.draw.groups.length) ? '0' : 'new';
+  }
+  function effectiveManualRound(t) {
+    var cur = toInt(ui.manual.round, 1, ROUND_COUNT);
+    if (cur) return cur;
+    if (ui.manual.editId) {
+      var em = findMatchInDraw(t.draw, ui.manual.editId);
+      if (em) return Math.max(1, Math.min(Number(em.round) || 1, 9));
+    }
+    return 1;
+  }
+  function effectiveManualCourt(t) {
+    var courts = (t.courts && t.courts.length) ? t.courts : [1];
+    var c = toInt(ui.manual.court, 1, 4);
+    if (c === null || courts.indexOf(c) < 0) c = courts[0];
+    return c;
+  }
+  function manualPoolApplicants(t) {
+    var g = effectiveManualGroup(t);
+    if (g === 'new') {
+      var grouped = {};
+      (t.draw ? t.draw.groups : []).forEach(function (gr) { (gr.playerIds || []).forEach(function (pid) { grouped[pid] = true; }); });
+      return t.applicants.filter(function (a) { return !grouped[a.id]; });
+    }
+    var grp = t.draw && t.draw.groups[Number(g)];
+    if (!grp) return [];
+    var out = [];
+    grp.playerIds.forEach(function (pid) { var a = drawParticipant(t, pid); if (a) out.push(a); });
+    return out;
+  }
+  function manualPoolState(t) {
+    var all = manualPoolApplicants(t);
+    var roundNo = effectiveManualRound(t);
+    var idx = Math.min(roundNo, ROUND_COUNT) - 1;
+    var q = String(ui.manual.search || '').trim().toLowerCase();
+    var attending = all.filter(function (a) { return !!(a.rounds && a.rounds[idx]); });
+    var list = all.filter(function (a) {
+      if (ui.manual.onlyAttending && !(a.rounds && a.rounds[idx])) return false;
+      if (q && a.name.toLowerCase().indexOf(q) === -1) return false;
+      return true;
+    });
+    return { all: all, list: list, roundNo: roundNo, roundIdx: idx, attendingCount: attending.length, q: q };
+  }
+  function buildManualPoolHTML(t) {
+    var ps = manualPoolState(t);
+    var m = ui.manual;
+    var labels = ['A1', 'A2', 'B1', 'B2'];
+    var rl = ps.roundNo + 'R';
+    if (!ps.all.length) {
+      return '<div class="mpool-empty">' + (effectiveManualGroup(t) === 'new'
+        ? (t.applicants.length ? '새 조에 넣을 수 있는 참가자가 없습니다. 모든 참가자가 이미 조에 편성되어 있다면 기존 조를 선택하거나, 대진표에서 「대진 삭제」 후 다시 편성하세요.' : '참가자가 아직 없습니다. 먼저 위 「참가 명단」에서 운영자 참가자를 추가하거나 참가 신청을 받아 주세요.')
+        : '선택한 조에 선수가 없습니다.') + '</div>';
+    }
+    if (m.onlyAttending && ps.attendingCount === 0) {
+      return '<div class="mpool-empty mpool-guide">아직 ' + rl + ' 참석 체크된 참가자가 없습니다.<br>참가 명단의 <b>' + rl + '</b> 버튼을 먼저 체크하거나, <b>「' + rl + ' 참석자만 보기」</b>를 끄면 전체 ' + ps.all.length + '명이 보입니다.</div>';
+    }
+    if (!ps.list.length) {
+      return '<div class="mpool-empty">조건에 맞는 선수가 없습니다.' + (m.onlyAttending ? ' ‘' + rl + ' 참석자만 보기’를 해제해 보세요.' : ' 이름 검색어를 바꿔 보세요.') + '</div>';
+    }
+    return ps.list.map(function (a) {
+      var sel = m.slots.indexOf(a.id);
+      var cls = 'mpick';
+      var meta = (a.rounds && a.rounds[ps.roundIdx]) ? (rl + ' 참석') : '미참석';
+      if (sel === 0 || sel === 1) { cls += ' sel-a'; meta = '<b>' + labels[sel] + '</b>'; }
+      else if (sel === 2 || sel === 3) { cls += ' sel-b'; meta = '<b>' + labels[sel] + '</b>'; }
+      return '<button type="button" class="' + cls + '" data-action="manual-pick" data-id="' + esc(a.id) + '" aria-pressed="' + (sel !== -1 ? 'true' : 'false') + '">' +
+        '<span class="mpick-name">' + esc(a.name) + '</span>' +
+        '<span class="mpick-meta">' + meta + ' · ' + esc(levelLabel(a.level) || '등급 —') + '</span></button>';
+    }).join('');
+  }
+  function buildManualPoolMetaHTML(t) {
+    var ps = manualPoolState(t);
+    var m = ui.manual;
+    var selCount = m.slots.filter(Boolean).length;
+    return '표시 ' + ps.list.length + '명 · 선택 ' + selCount + '/4' + (m.onlyAttending ? (' · ' + ps.roundNo + 'R 참석 ' + ps.attendingCount + '명') : '');
+  }
+  function buildManualSlotsHTML(t) {
+    var labels = ['A1', 'A2', 'B1', 'B2'];
+    var m = ui.manual;
+    function slot(i) {
+      var id = m.slots[i];
+      var a = id ? drawParticipant(t, id) : null;
+      var isA = i < 2;
+      var nm = a ? a.name : '';
+      return '<button type="button" class="mslot ' + (isA ? 'team-a-slot' : 'team-b-slot') + (id ? ' filled' : '') + '" data-action="manual-slot" data-slot="' + i + '" aria-label="' + labels[i] + ' ' + (id ? esc(nm) + ' 선택 해제' : '선수 선택') + '">' +
+        '<span class="mslot-tag">' + labels[i] + '</span>' +
+        '<span class="mslot-name">' + (id ? esc(nm) : '선수 선택') + '</span>' +
+        (id ? '<span class="mslot-x" aria-hidden="true">✕</span>' : '') + '</button>';
+    }
+    var aDone = !!(m.slots[0] && m.slots[1]);
+    var bDone = !!(m.slots[2] && m.slots[3]);
+    return '<div class="mslots">' +
+      '<div class="mslot-team a"><div class="mslot-team-title"><span>A팀</span><span>' + (aDone ? '완료' : '2명') + '</span></div>' + slot(0) + slot(1) + '</div>' +
+      '<span class="vs-big">VS</span>' +
+      '<div class="mslot-team b"><div class="mslot-team-title"><span>B팀</span><span>' + (bDone ? '완료' : '2명') + '</span></div>' + slot(2) + slot(3) + '</div>' +
+      '</div>';
+  }
+  function buildManualEntryHTML(t) {
+    if (!canManage()) return '';
+    if (ui.manual.editId && !findMatchInDraw(t.draw, ui.manual.editId)) {
+      ui.manual.editId = null; ui.manual.slots = [null, null, null, null]; ui.manual.scoreA = ''; ui.manual.scoreB = '';
+    }
+    var editing = ui.manual.editId ? findMatchInDraw(t.draw, ui.manual.editId) : null;
+    var groups = t.draw ? t.draw.groups : [];
+    var groupVal = effectiveManualGroup(t);
+    var roundVal = effectiveManualRound(t);
+    var courtVal = effectiveManualCourt(t);
+    var hints = roundTimeLabels(t);
+    var m = ui.manual;
+
+    var groupOpts = '';
+    groups.forEach(function (g, gi) {
+      groupOpts += '<option value="' + gi + '"' + (groupVal === String(gi) ? ' selected' : '') + '>' + esc(g.name) + ' (' + g.playerIds.length + '명)</option>';
+    });
+    if (!editing) groupOpts += '<option value="new"' + (groupVal === 'new' ? ' selected' : '') + '>＋ 새 조 만들기</option>';
+
+    var maxRound = Math.max(ROUND_COUNT, roundVal);
+    var roundOpts = '';
+    for (var r = 1; r <= maxRound; r++) {
+      roundOpts += '<option value="' + r + '"' + (roundVal === r ? ' selected' : '') + '>' + r + 'R' + (hints && r <= ROUND_COUNT ? ' (' + hints[r - 1] + ')' : '') + '</option>';
+    }
+    var courts = (t.courts && t.courts.length) ? t.courts : [1];
+    var courtOpts = courts.map(function (c) {
+      return '<option value="' + c + '"' + (courtVal === c ? ' selected' : '') + '>' + c + '번 코트</option>';
+    }).join('');
+    var ps = manualPoolState(t);
+
+    return '<div class="manual-head"><h3>' + ic('clipboard', 17) + ' 수기 대진 입력' + (editing ? ' <span class="status-chip gold">경기 #' + editing.no + ' 편집 중</span>' : '') + '</h3>' +
+      '<p class="muted">조·라운드·코트를 고르고 A팀 2명 / B팀 2명을 선택해 경기를 직접 입력합니다. 입력한 경기는 자동 대진과 같은 대진표에 들어가 점수·조별 순위·연간 기록에 반영됩니다.</p></div>' +
+      '<div class="mform-grid">' +
+      '<label class="mfield"><span>조 선택</span><select id="manualGroup"' + (editing ? ' disabled' : '') + '>' + groupOpts + '</select></label>' +
+      '<label class="mfield"><span>라운드</span><select id="manualRound">' + roundOpts + '</select></label>' +
+      '<label class="mfield"><span>코트</span><select id="manualCourt">' + courtOpts + '</select></label>' +
+      (groupVal === 'new' && !editing ? '<label class="mfield"><span>새 조 이름 (비우면 자동)</span><input id="manualNewGroup" type="text" maxlength="24" placeholder="예: ' + esc(nextGroupName(t)) + '" value="' + esc(m.newGroupName || '') + '"></label>' : '') +
+      '</div>' +
+      (editing ? '<p class="manual-edit-note">경기 #' + editing.no + ' 편집 중 — 조는 바꿀 수 없고 선수·라운드·코트·점수를 수정할 수 있습니다.</p>' : '') +
+      '<div class="manual-sub-label">선수 4명 선택 — 슬롯을 누르면 비워지고, 아래 목록에서 선수를 누르면 A1→A2→B1→B2 순서로 채워집니다.</div>' +
+      buildManualSlotsHTML(t) +
+      '<div class="mscore-row">' +
+      '<label class="mfield mscore"><span>A팀 스코어 (선택)</span><input id="manualScoreA" type="number" inputmode="numeric" min="0" max="99" placeholder="0" value="' + esc(m.scoreA) + '"></label>' +
+      '<span class="score-colon">:</span>' +
+      '<label class="mfield mscore"><span>B팀 스코어 (선택)</span><input id="manualScoreB" type="number" inputmode="numeric" min="0" max="99" placeholder="0" value="' + esc(m.scoreB) + '"></label>' +
+      '</div>' +
+      '<div class="manual-actions">' +
+      '<button type="button" class="btn btn-primary manual-save-btn" data-action="manual-save">' + (editing ? ic('check', 15) + ' ' : '') + (editing ? '경기 수정 저장' : '경기 추가') + '</button>' +
+      (editing ? '<button type="button" class="btn" data-action="manual-edit-cancel">편집 취소</button>' : '<button type="button" class="btn" data-action="manual-clear">선택 비우기</button>') +
+      '</div>' +
+      '<div class="mpool-head">' +
+      '<input id="manualSearch" class="search-input" type="search" placeholder="선수 이름 검색" aria-label="선수 이름 검색" value="' + esc(m.search) + '">' +
+      '<label class="toggle-line"><input type="checkbox" id="manualOnlyRound"' + (m.onlyAttending ? ' checked' : '') + '><span id="manualOnlyLabel">' + ps.roundNo + 'R 참석자만 보기 (' + ps.attendingCount + '명)</span></label>' +
+      '</div>' +
+      '<div class="mpool-meta" id="manualPoolMeta">' + buildManualPoolMetaHTML(t) + '</div>' +
+      '<div class="mpool" id="manualPool">' + buildManualPoolHTML(t) + '</div>';
   }
 
   function buildDrawTab(st, t) {
@@ -2160,7 +2988,8 @@ table.data-table{width:100%;border-collapse:collapse;font-size:13.5px;min-width:
       } else {
         body += '<div class="draw-mode-box"><p class="draw-mode-desc"><b>편성 방식 안내</b> · 운영자가 KDK · 등급별 대진 · 밸런스 섞기 중 하나를 골라 대진을 편성합니다. 대진이 확정되면 이곳에 조별 경기 카드가 나타납니다.</p></div>';
       }
-      return '<section class="panel">' + head + body + '</section>';
+      return '<section class="panel">' + head + body + '</section>' +
+        (manage ? '<section class="panel manual-panel" id="manualEntry"></section>' : '');
     }
 
     var groupsHtml = t.draw.groups.map(function (g, gi) {
@@ -2197,7 +3026,9 @@ table.data-table{width:100%;border-collapse:collapse;font-size:13.5px;min-width:
           balTag = '<span class="match-bal' + (Math.abs(sa - sb) <= 1 ? ' even' : '') + '">팀 점수 ' + fmtBalanceNum(sa) + ' : ' + fmtBalanceNum(sb) + '</span>';
         }
         return '<div class="match-card">' +
-          '<div class="match-top"><span class="match-no">#' + m.no + '</span><span>' + m.court + '번 코트 · ' + esc(g.name) + '</span>' + balTag + '</div>' +
+          '<div class="match-top"><span class="match-no">#' + m.no + '</span><span class="match-round" title="라운드">' + ((Number(m.round) || 1) + 'R') + '</span><span class="match-court">' + m.court + '번 코트 · ' + esc(g.name) + '</span>' + balTag +
+          (manage ? '<span class="match-ops"><button type="button" class="mini-btn" data-action="match-edit" data-match="' + esc(m.id) + '">편집</button><button type="button" class="mini-btn danger" data-action="match-delete" data-match="' + esc(m.id) + '">삭제</button></span>' : '') +
+          '</div>' +
           '<div class="match-teams">' +
           '<div class="team"><span class="team-names">' + esc(nA) + '</span><input class="score-input" type="number" min="0" max="99" inputmode="numeric" data-score-match="' + esc(m.id) + '" data-score-side="A" value="' + (has ? m.scoreA : '') + '" aria-label="' + esc(nA) + ' 점수"></div>' +
           '<span class="vs">vs</span>' +
@@ -2214,7 +3045,8 @@ table.data-table{width:100%;border-collapse:collapse;font-size:13.5px;min-width:
     var picker = manage ? buildDrawModePicker(t) : '';
     var actions = manage ? '<div class="draw-actions"><button type="button" class="btn btn-danger" data-action="draw-clear">대진 삭제</button></div>' : '';
 
-    return '<section class="panel">' + head + groupsHtml + notice + picker + actions + '</section>';
+    return '<section class="panel">' + head + groupsHtml + notice + picker + actions + '</section>' +
+      (manage ? '<section class="panel manual-panel" id="manualEntry"></section>' : '');
   }
 
   function buildStandingsTab(st, t) {
@@ -2379,7 +3211,7 @@ table.data-table{width:100%;border-collapse:collapse;font-size:13.5px;min-width:
     if (!el) return;
     if (!t) { el.innerHTML = ''; return; }
     if (ui.tab === 'guide') el.innerHTML = buildGuideTab(st, t);
-    else if (ui.tab === 'draw') el.innerHTML = buildDrawTab(st, t);
+    else if (ui.tab === 'draw') { el.innerHTML = buildDrawTab(st, t); renderManualSection(); }
     else if (ui.tab === 'standings') el.innerHTML = buildStandingsTab(st, t);
     else if (ui.tab === 'annual') el.innerHTML = buildAnnualTab(st);
     else el.innerHTML = buildAdminTab(st);
@@ -2402,6 +3234,12 @@ table.data-table{width:100%;border-collapse:collapse;font-size:13.5px;min-width:
     if (ui.drawModeTid !== t.id) {
       ui.drawModeTid = t.id;
       ui.drawMode = t.draw ? normalizeDrawMode(t.draw.mode) : 'kdk';
+      ui.drawRound = 0;
+      ui.opSelected = {}; ui.opSearch = ''; ui.opAddOpen = false;
+      ui.manual.editId = null; ui.manual.group = null; ui.manual.newGroupName = '';
+      ui.manual.slots = [null, null, null, null]; ui.manual.scoreA = ''; ui.manual.scoreB = '';
+      ui.manual.search = ''; ui.manual.onlyAttending = true;
+      ui.manual.round = 1; ui.manual.court = (t.courts && t.courts[0]) || 1;
     }
     var opts = visible.map(function (x) {
       return '<option value="' + esc(x.id) + '"' + (x.id === t.id ? ' selected' : '') + '>' + esc(x.title) + ' (' + x.date.replace(/-/g, '.') + ')' + (x.public ? '' : ' [비공개]') + (x.done ? ' [종료]' : '') + (x.sample ? ' [예시]' : '') + '</option>';
@@ -2448,17 +3286,17 @@ table.data-table{width:100%;border-collapse:collapse;font-size:13.5px;min-width:
     var member = [
       ['1', '오늘의 테니스', '2027년 1월 1일부터 메인화면에서 본인 이름을 검색하여 출석 체크를 누르세요. 그전에는 시범모드에서 연습할 수 있습니다. 코트 도착 시 출석 체크를 누르면 현재 코트에 있는 사람에 표시됩니다. 하루에 한 번 출석이 집계되고 현재 코트 출석 현황에는 회원 이름만 표시됩니다. 코트 출석 현황에서 본인 이름을 누르면 2027년 누적 출석·승·패·무·승점·승률을 확인하고 당일 승·패·무와 상대·파트너, 점수를 입력할 수 있습니다. 경기 결과 저장을 누르면 누적 성적과 TOP 10이 자동 갱신됩니다. 귀가할 때 집에 가요를 누르면 결과를 저장하고 현재 코트 목록에서 제외됩니다. 승점은 승 3점, 무 1점, 패 0점으로 합산하며 승률은 승 ÷ (승+패+무) × 100입니다. 몇 시에 만날까?에서 오전·오후·저녁 중 방문 예정 시간대를 누르고 회원명부에서 본인 이름을 선택한 뒤 예고 등록·변경을 누르세요. 회원당 하루 한 건만 집계되고 시간대별 회원 이름과 인원수가 표시됩니다. 오전은 12시, 오후는 18시에 마감됩니다. 다른 시간대로 등록하면 변경되며 예고 취소를 누르면 취소됩니다. TOP 10 오른쪽 전체 현황 버튼에서 기록이 없는 회원까지 확인하고 이름으로 검색할 수 있습니다.'],
       ['2', '대회 선택과 공지 확인', '메인페이지의 대회 선택에서 진행할 분기 또는 이벤트 대회를 선택합니다. 운영자가 공개(게시)한 대회만 표시됩니다. 날짜, 경기 방식(KDK · 등급별 대진 · 밸런스 섞기), 장소를 확인하고 대회 공지 카드를 눌러 해당 대회로 이동하세요.'],
-      ['3', '이벤트 참가신청', 'TeRaS 회원은 “TeRaS 기존 회원입니다”를 체크하고 명단에서 본인을 고른 뒤 성별·등급을 골라 참가 신청 완료를 누릅니다. 비회원은 체크를 해제하고 이름·성별·등급을 입력합니다. 등급은 남성 금배·은배·동배 / 여성 국화·개나리로 나뉘며 성별을 바꾸면 등급 선택지가 바뀝니다. 정원은 선착순으로 차며, 신청하면 6자리 신청 확인 코드가 발급됩니다. 다른 기기에서 취소하려면 “다른 기기에서 신청 취소”를 열고 확인 코드를 입력하세요. 대진이 확정되면 운영자에게 취소를 요청합니다.'],
-      ['4', '대진표와 경기 결과', '운영자가 KDK · 등급별 대진 · 밸런스 섞기 중 하나로 대진을 편성하면 조별 대진이 공개됩니다. 경기 카드에 양 팀 점수를 입력하고 결과 저장을 누르면 조별 순위와 연간 기록에 반영됩니다. 점수는 0~99 정수로 입력하며 동점은 입력할 수 없습니다.'],
+      ['3', '이벤트 참가신청 · 참석 시간 체크', 'TeRaS 회원은 “TeRaS 기존 회원입니다”를 체크하고 명단에서 본인을 고른 뒤 성별·등급을 골라 참가 신청 완료를 누릅니다. 비회원은 체크를 해제하고 이름·성별·등급을 입력합니다. 등급은 남성 금배·은배·동배 / 여성 국화·개나리로 나뉘며 성별을 바꾸면 등급 선택지가 바뀝니다. 정원은 선착순으로 차며, 신청하면 6자리 신청 확인 코드가 발급됩니다. 다른 기기에서 취소하려면 “다른 기기에서 신청 취소”를 열고 확인 코드를 입력하세요. 참가 명단의 각 참가자 줄에 있는 1R~6R 버튼으로 참석할 라운드를 체크하세요 — 참석은 1R~6R 전체, 불참은 전체 해제입니다. 대진이 확정되면 운영자에게 취소를 요청합니다.'],
+      ['4', '대진표와 경기 결과', '운영자가 KDK · 등급별 대진 · 밸런스 섞기 중 하나로 대진을 편성하거나(라운드 참석자만 대상으로 편성할 수도 있음) 수기 대진을 직접 입력하면 조별 대진이 공개됩니다. 경기 카드에 양 팀 점수를 입력하고 결과 저장을 누르면 조별 순위와 연간 기록에 반영됩니다. 점수는 0~99 정수로 입력하며 동점은 입력할 수 없습니다.'],
       ['5', '조별 순위', '조별 순위는 승수 → 득실차 → 연장자(출생연도, 미입력은 마지막) → 신청순으로 자동 정렬됩니다. 승수와 득실차가 같으면 공동 순위로 표시됩니다.'],
       ['6', '연간 기록', '2027년 일일 출석과 출석 예고, 대회 참가·승리 포인트가 누적됩니다. 정규대회는 참가 5점·승리당 3점, 이벤트 대회는 최종 참석 1점·승리당 0.3점입니다. 게스트와 비회원은 연간 순위에서 제외됩니다.']
     ];
     var admin = [
       ['1', '운영자 로그인', '상단의 운영자 버튼 또는 대회 메뉴의 운영자 탭에서 PIN을 입력하면 운영자 모드가 열립니다. 기본 PIN은 README에 안내되어 있습니다. 일반 화면으로 이동하거나 새로고침하면 다시 인증해야 합니다. 시범모드에서는 PIN 없이 운영자 기능을 체험할 수 있습니다.'],
-      ['2', '대회 추가·수정·삭제', '운영자 탭의 대회 관리에서 제목·구분(정규/이벤트)·날짜·시간·정원·장소·사용 코트·공지문을 입력해 대회를 추가합니다. 목록에서 수정, 공개/비공개, 대회 완료, 삭제를 할 수 있습니다. 기본으로 들어 있는 정규 분기대회 4개와 신년 이벤트 대회는 예시(초안)이므로 실제 일정으로 수정하세요.'],
+      ['2', '대회 추가·수정·삭제 · 운영자 참가자 입력', '운영자 탭의 대회 관리에서 제목·구분(정규/이벤트)·날짜·시간·정원·장소·사용 코트·공지문을 입력해 대회를 추가합니다. 목록에서 수정, 공개/비공개, 대회 완료, 삭제를 할 수 있습니다. 기본으로 들어 있는 정규 분기대회 4개와 신년 이벤트 대회는 예시(초안)이므로 실제 일정으로 수정하세요. 대회 화면의 참가 명단 아래 “운영자 참가자 직접 추가”에서 클럽 회원 명단(검색·체크박스 다중 선택)이나 게스트(이름·성별·등급·출생연도)를 바로 등록할 수 있고, 각 참가자 줄에서 성별·등급을 바꾸거나 삭제할 수 있습니다. 참가자 줄의 1R~6R 버튼으로 참석 라운드를 체크하세요.'],
       ['3', '출석 예고 마감', '출석 예고 마감 토글에서 오전·오후·저녁 시간대를 수동으로 마감하거나 해제할 수 있습니다. 오전은 12:00, 오후는 18:00에 자동으로 마감됩니다.'],
       ['4', '회원 관리', 'TeRaS 회원 51명이 기본 등록되어 있습니다. 회원 이름·성별·등급·출생연도를 바꾸거나 회원을 추가·삭제하세요. 등급은 남성 금배·은배·동배 / 여성 국화·개나리이며, 성별을 바꿔 맞지 않는 등급이 되면 그 등급은 비워지고 다시 선택하도록 안내합니다. 예전에 A/B/C로 저장된 값(금배/은배/동배)은 그대로 유지·표시됩니다. 성별과 등급은 대진 편성(KDK · 등급별 · 밸런스)에 사용됩니다. 대진이 확정된 대회에 포함된 회원은 삭제할 수 없습니다.'],
-      ['5', '대진 자동 편성 (KDK · 등급별 · 밸런스)', '대진표 탭에서 KDK · 등급별 대진 · 밸런스 섞기 중 하나를 고르고 선택한 방식으로 자동 편성(대진이 있으면 다시 편성)을 누릅니다. KDK는 조당 5~7명을 우선하되 필요하면 4명으로 편성하고, 여성 4명 이상이면 여성 전용조(국화·개나리)를 우선 편성하며 비슷한 등급끼리 조를 나눕니다. 등급별 대진은 금배·은배·동배·국화·개나리 등급별로 조를 나누고 8명 이상이면 금배-1조·금배-2조로 나누며 4명 미만 등급은 인접 등급과 통합조(금배·은배 통합조, 국화·개나리 여성조 등)로 묶습니다. 밸런스 섞기는 등급을 스네이크(지그재그)로 골고루 섞고 금배 3·국화 2.5·은배 2·동배 1·개나리 1 점수로 양 팀 합이 비슷하도록 팀을 배정합니다. 모든 방식 공통으로 개인당 정확히 4경기가 되도록 경기를 배정하며, 다시 편성을 누르면 기존 대진과 점수가 지워집니다.'],
+      ['5', '대진 자동 편성 (KDK · 등급별 · 밸런스) · 수기 대진 · 경기 편집', '대진표 탭에서 KDK · 등급별 대진 · 밸런스 섞기 중 하나를 고르고 선택한 방식으로 자동 편성(대진이 있으면 다시 편성)을 누릅니다. 편성 대상 참가자에서 전체 또는 1R~6R 참석자만을 고를 수 있습니다. KDK는 조당 5~7명을 우선하되 필요하면 4명으로 편성하고, 여성 4명 이상이면 여성 전용조(국화·개나리)를 우선 편성하며 비슷한 등급끼리 조를 나눕니다. 등급별 대진은 금배·은배·동배·국화·개나리 등급별로 조를 나누고 8명 이상이면 금배-1조·금배-2조로 나누며 4명 미만 등급은 인접 등급과 통합조(금배·은배 통합조, 국화·개나리 여성조 등)로 묶습니다. 밸런스 섞기는 등급을 스네이크(지그재그)로 골고루 섞고 금배 3·국화 2.5·은배 2·동배 1·개나리 1 점수로 양 팀 합이 비슷하도록 팀을 배정합니다. 모든 방식 공통으로 개인당 정확히 4경기가 되도록 경기를 배정하며, 다시 편성을 누르면 기존 대진과 점수가 지워집니다. 대진표 맨 아래 “수기 대진 입력”에서는 조(기존 조 또는 새 조)·라운드(1R~6R)·코트·선수 4슬롯(A1·A2·B1·B2)·스코어(선택)를 골라 경기를 직접 추가합니다. 선수 목록은 이름 검색과 nR 참석자만 보기를 지원합니다. 모든 경기 카드의 편집·삭제 버튼으로 선수 교체·라운드/코트 변경·경기 삭제가 가능합니다.'],
       ['6', '경기 결과와 순위', '각 경기 카드에 점수를 입력하면 조별 순위가 승수 → 득실차 → 연장자 순으로 자동 계산됩니다. 조별 순위와 연간 기록 탭에서 결과를 확인하세요.'],
       ['7', '백업과 초기화', 'JSON 내보내기로 전체 데이터를 파일로 백업하고, JSON 불러오기로 복원합니다. 전체 초기화는 모든 기록을 지우고 회원 51명과 예시 대회의 기본 상태로 되돌립니다.']
     ];
@@ -2715,18 +3553,251 @@ table.data-table{width:100%;border-collapse:collapse;font-size:13.5px;min-width:
     if (!canManage()) { toast('운영자만 대진을 편성할 수 있습니다.', 'warn'); return; }
     var mode = normalizeDrawMode(ui.drawMode);
     var label = drawModeLabel(mode);
-    if (t.draw && regenerate && !window.confirm('기존 대진과 입력한 경기 결과를 지우고 「' + label + '」 방식으로 다시 편성할까요?')) return;
-    var res = generateDraw(state, t.id, { replace: !!regenerate, mode: mode });
+    var roundNo = toInt(ui.drawRound, 0, ROUND_COUNT) || 0;
+    var targetTxt = roundNo ? roundNo + 'R 참석자만' : '전체 참가자';
+    if (t.draw && regenerate && !window.confirm('기존 대진과 입력한 경기 결과를 지우고 「' + label + '」 방식 · ' + targetTxt + '(으)로 다시 편성할까요?')) return;
+    var res = generateDraw(state, t.id, { replace: !!regenerate, mode: mode, round: roundNo || undefined });
     if (!res.ok) { toast(res.error, 'warn'); return; }
     ui.drawMode = mode; ui.drawModeTid = t.id;
+    ui.manual.editId = null; ui.manual.slots = [null, null, null, null]; ui.manual.scoreA = ''; ui.manual.scoreB = '';
     save(); ui.tab = 'draw'; renderTournament();
-    toast('「' + label + '」 대진을 편성했습니다. ' + res.draw.groups.length + '개 조 · ' + res.draw.matches.length + '경기');
+    toast('「' + label + '」 ' + (roundNo ? roundNo + 'R 참석자 ' : '') + '대진을 편성했습니다. ' + res.draw.groups.length + '개 조 · ' + res.draw.matches.length + '경기');
   }
   function doClearDraw() {
     var t = currentTournament(state);
     if (!t || !t.draw) return;
     if (!window.confirm('이 대회의 대진과 입력한 경기 결과를 모두 삭제할까요?')) return;
-    t.draw = null; save(); renderTournament(); toast('대진을 삭제했습니다.');
+    t.draw = null;
+    ui.manual.editId = null; ui.manual.slots = [null, null, null, null]; ui.manual.scoreA = ''; ui.manual.scoreB = ''; ui.manual.group = null;
+    save(); renderTournament(); toast('대진을 삭제했습니다.');
+  }
+
+  /* =====================================================================
+     동작 — 참석 라운드 · 운영자 참가자 · 수기 대진 · 경기 편집
+     ===================================================================== */
+  function refreshEntryList() {
+    var t = currentTournament(state);
+    if (!t) return;
+    var box = document.getElementById('entryListBox');
+    if (box) box.innerHTML = buildEntryListHTML(t);
+  }
+  function doSelectDrawRound(v) {
+    var t = currentTournament(state);
+    if (!t) return;
+    ui.drawRound = toInt(v, 0, ROUND_COUNT) || 0;
+    ui.drawModeTid = t.id;
+    renderTabContent(state, t);
+  }
+  function doEntryRoundAction(el, mode) {
+    var t = currentTournament(state);
+    if (!t) return;
+    var aid = el.getAttribute('data-aid');
+    var res;
+    if (mode === 'all' || mode === 'none') res = setEntryRounds(state, t.id, aid, mode);
+    else res = toggleEntryRound(state, t.id, aid, Number(el.getAttribute('data-round')));
+    if (!res.ok) { toast(res.error, 'warn'); return; }
+    save(); refreshEntryList();
+  }
+  function doDayRoundAction(el, mode) {
+    if (!canRecordToday()) { toast('2027년 1월 1일부터 출석 기록을 시작합니다.', 'warn'); return; }
+    var mid = el.getAttribute('data-mid');
+    var date = todayStr();
+    var res;
+    if (mode === 'all' || mode === 'none') res = setDayRounds(state, date, mid, mode);
+    else res = toggleDayRound(state, date, mid, Number(el.getAttribute('data-round')));
+    if (!res.ok) { toast(res.error, 'warn'); return; }
+    save(); renderCheckin();
+  }
+  function updateOpAddCount() {
+    var n = 0;
+    Object.keys(ui.opSelected).forEach(function (k) { if (ui.opSelected[k]) n++; });
+    var lbl = document.getElementById('opAddMembersLabel');
+    if (lbl) lbl.textContent = '선택한 회원 참가 등록 (' + n + '명)';
+  }
+  function syncOpGuestLevelOptions() {
+    var g = document.getElementById('opGuestGender'), l = document.getElementById('opGuestLevel');
+    if (!g || !l) return;
+    l.innerHTML = levelOptionList('', g.value, '선택');
+  }
+  function doOpAddMembers() {
+    var t = currentTournament(state);
+    if (!t) return;
+    if (!canManage()) { toast('운영자만 참가자를 추가할 수 있습니다.', 'warn'); return; }
+    var ids = state.members.filter(function (m) { return ui.opSelected[m.id]; }).map(function (m) { return m.id; });
+    if (!ids.length) { toast('먼저 참가 명단에 추가할 회원을 선택해 주세요.', 'warn'); return; }
+    var added = 0, errs = [];
+    ids.forEach(function (mid) {
+      var res = adminAddEntry(state, t.id, { isMember: true, memberId: mid });
+      if (res.ok) added++;
+      else if (errs.indexOf(res.error) < 0) errs.push(res.error);
+    });
+    ui.opSelected = {};
+    if (!added) { if (errs.length) toast(errs[0], 'warn'); return; }
+    ui.opAddOpen = true;
+    save(); renderTournament();
+    toast(added + '명을 참가 명단에 등록했습니다.' + (errs.length ? ' (' + errs[0] + ')' : ''));
+  }
+  function doOpAddGuest() {
+    var t = currentTournament(state);
+    if (!t) return;
+    if (!canManage()) { toast('운영자만 참가자를 추가할 수 있습니다.', 'warn'); return; }
+    var inp = { isMember: false, name: readVal('opGuestName'), gender: readVal('opGuestGender'), level: readVal('opGuestLevel'), birthYear: readVal('opGuestBirth') };
+    var res = adminAddEntry(state, t.id, inp);
+    if (!res.ok) { toast(res.error, 'warn'); return; }
+    ui.opAddOpen = true;
+    save(); renderTournament();
+    toast(res.applicant.name + '님을 게스트로 참가 명단에 등록했습니다.');
+  }
+  function doAdminDeleteEntry(el) {
+    var t = currentTournament(state);
+    if (!t) return;
+    if (!canManage()) { toast('운영자만 참가자를 삭제할 수 있습니다.', 'warn'); return; }
+    var aid = el.getAttribute('data-aid');
+    var a = findEntry(t, aid);
+    if (!a) return;
+    if (!window.confirm('참가자 「' + a.name + '」 님을 참가 명단에서 삭제할까요?')) return;
+    var res = adminDeleteEntry(state, t.id, aid);
+    if (!res.ok) { toast(res.error, 'warn'); return; }
+    ui.opAddOpen = true;
+    save(); renderTournament();
+    toast('참가자를 삭제했습니다. (' + res.applicant.name + ')');
+  }
+  function updateEntryField(el) {
+    var t = currentTournament(state);
+    if (!t) return;
+    if (!canManage()) return;
+    var aid = el.getAttribute('data-aid'), field = el.getAttribute('data-entry-field');
+    var patch = {};
+    patch[field] = el.value;
+    var res = adminUpdateEntry(state, t.id, aid, patch);
+    if (!res.ok) { toast(res.error, 'warn'); return; }
+    save(); renderTournament();
+    toast(res.levelReset ? '성별이 바뀌어 맞지 않는 등급을 비웠습니다. 새 등급을 선택해 주세요.' : '참가자 정보를 저장했습니다.');
+  }
+
+  function resetManualForm() {
+    ui.manual.editId = null; ui.manual.group = null; ui.manual.newGroupName = '';
+    ui.manual.slots = [null, null, null, null]; ui.manual.scoreA = ''; ui.manual.scoreB = '';
+    ui.manual.search = '';
+  }
+  function renderManualSection() {
+    var host = document.getElementById('manualEntry');
+    if (!host) return;
+    var t = currentTournament(state);
+    if (!t) { host.innerHTML = ''; return; }
+    host.innerHTML = buildManualEntryHTML(t);
+  }
+  function renderManualPool() {
+    var t = currentTournament(state);
+    if (!t) return;
+    var host = document.getElementById('manualPool');
+    if (host) host.innerHTML = buildManualPoolHTML(t);
+    var meta = document.getElementById('manualPoolMeta');
+    if (meta) meta.innerHTML = buildManualPoolMetaHTML(t);
+    var lb = document.getElementById('manualOnlyLabel');
+    if (lb) { var ps = manualPoolState(t); lb.textContent = ps.roundNo + 'R 참석자만 보기 (' + ps.attendingCount + '명)'; }
+  }
+  function doManualSlot(slotIdx) {
+    var t = currentTournament(state);
+    if (!t) return;
+    if (!canManage()) { toast('운영자만 수기 대진을 입력할 수 있습니다.', 'warn'); return; }
+    var idx = Number(slotIdx);
+    if (!(idx >= 0 && idx < 4)) return;
+    if (ui.manual.slots[idx]) {
+      ui.manual.slots[idx] = null;
+      renderManualSection();
+    } else {
+      var s = document.getElementById('manualSearch');
+      if (s && s.focus) s.focus();
+    }
+  }
+  function doManualPick(id) {
+    var t = currentTournament(state);
+    if (!t) return;
+    if (!canManage()) { toast('운영자만 수기 대진을 입력할 수 있습니다.', 'warn'); return; }
+    if (!id || !drawParticipant(t, id)) return;
+    var pool = manualPoolApplicants(t), allowed = false;
+    for (var i = 0; i < pool.length; i++) if (pool[i].id === id) { allowed = true; break; }
+    if (!allowed) { toast('이 조에서 선택할 수 있는 선수가 아닙니다. 「새 조 만들기」에서는 아직 조에 없는 참가자만 고를 수 있습니다.', 'warn'); return; }
+    var slots = ui.manual.slots;
+    var idx = slots.indexOf(id);
+    if (idx !== -1) slots[idx] = null;
+    else {
+      var empty = slots.indexOf(null);
+      if (empty === -1) { toast('4명이 모두 선택됐어요. 한 명을 빼고 다시 선택해 주세요.', 'warn'); return; }
+      slots[empty] = id;
+    }
+    renderManualSection();
+  }
+  function doManualSave() {
+    var t = currentTournament(state);
+    if (!t) return;
+    if (!canManage()) { toast('운영자만 수기 대진을 입력할 수 있습니다.', 'warn'); return; }
+    var m = ui.manual;
+    var wasEdit = !!m.editId;
+    var groupVal = effectiveManualGroup(t);
+    var inp = {
+      round: effectiveManualRound(t), court: effectiveManualCourt(t),
+      teamA: [m.slots[0], m.slots[1]], teamB: [m.slots[2], m.slots[3]],
+      scoreA: m.scoreA, scoreB: m.scoreB
+    };
+    var res;
+    if (wasEdit) {
+      res = manualUpdateMatch(state, t.id, m.editId, inp);
+    } else {
+      inp.group = groupVal === 'new' ? 'new' : Number(groupVal);
+      inp.newGroupName = readVal('manualNewGroup');
+      res = manualAddMatch(state, t.id, inp);
+    }
+    if (!res.ok) { toast(res.error, 'warn'); return; }
+    ui.manual.editId = null;
+    ui.manual.slots = [null, null, null, null];
+    ui.manual.scoreA = ''; ui.manual.scoreB = '';
+    ui.manual.search = ''; ui.manual.newGroupName = '';
+    if (groupVal === 'new' && !wasEdit) ui.manual.group = String(res.match.group);
+    else if (groupVal !== 'new') ui.manual.group = String(res.match.group);
+    ui.manual.round = res.match.round <= ROUND_COUNT ? res.match.round : 1;
+    ui.manual.court = res.match.court;
+    save(); renderTournament();
+    toast(wasEdit ? '경기를 수정했습니다.' : '수기 경기를 추가했습니다. (' + res.match.round + 'R · ' + res.match.court + '번 코트)');
+  }
+  function doManualEditCancel() {
+    var t = currentTournament(state);
+    resetManualForm();
+    if (t) renderTabContent(state, t);
+  }
+  function doMatchEdit(matchId) {
+    var t = currentTournament(state);
+    if (!t || !t.draw) return;
+    if (!canManage()) { toast('운영자만 경기를 편집할 수 있습니다.', 'warn'); return; }
+    var m = findMatchInDraw(t.draw, matchId);
+    if (!m) { toast('경기를 찾을 수 없습니다.', 'warn'); return; }
+    var mm = ui.manual;
+    mm.editId = matchId;
+    mm.group = String(m.group);
+    mm.round = Math.max(1, Math.min(Number(m.round) || 1, 9));
+    mm.court = m.court || (t.courts && t.courts[0]) || 1;
+    mm.slots = [m.teamA[0], m.teamA[1], m.teamB[0], m.teamB[1]];
+    mm.scoreA = (m.scoreA == null ? '' : String(m.scoreA));
+    mm.scoreB = (m.scoreB == null ? '' : String(m.scoreB));
+    mm.search = ''; mm.onlyAttending = false; mm.newGroupName = '';
+    renderTabContent(state, t);
+    var host = document.getElementById('manualEntry');
+    if (host && host.scrollIntoView) { try { host.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (e) { host.scrollIntoView(); } }
+    toast('경기 #' + m.no + ' 편집 중 — 선수·라운드·코트를 바꾸고 「경기 수정 저장」을 누르세요.');
+  }
+  function doMatchDelete(matchId) {
+    var t = currentTournament(state);
+    if (!t || !t.draw) return;
+    if (!canManage()) { toast('운영자만 경기를 삭제할 수 있습니다.', 'warn'); return; }
+    var m = findMatchInDraw(t.draw, matchId);
+    if (!m) { toast('경기를 찾을 수 없습니다.', 'warn'); return; }
+    if (!window.confirm('#' + m.no + ' 경기(' + (m.round || 1) + 'R · ' + m.court + '번 코트)를 삭제할까요?')) return;
+    var res = deleteMatch(state, t.id, matchId);
+    if (!res.ok) { toast(res.error, 'warn'); return; }
+    if (ui.manual.editId === matchId) resetManualForm();
+    save(); renderTournament();
+    toast(res.drawCleared ? '경기를 삭제했습니다. 남은 경기가 없어 대진을 비웠습니다.' : '경기를 삭제했습니다.');
   }
 
   /* =====================================================================
@@ -2893,6 +3964,7 @@ table.data-table{width:100%;border-collapse:collapse;font-size:13.5px;min-width:
       if (day.checks) delete day.checks[mid];
       if (day.arrivals) delete day.arrivals[mid];
       if (day.results) delete day.results[mid];
+      if (day.rounds) delete day.rounds[mid];
     });
     state.tournaments.forEach(function (t) {
       if (!t.draw) t.applicants = t.applicants.filter(function (a) { return a.memberId !== mid; });
@@ -3019,10 +4091,30 @@ table.data-table{width:100%;border-collapse:collapse;font-size:13.5px;min-width:
         break;
       case 'reset-all': doResetAll(); break;
       case 'draw-mode': doSelectDrawMode(el.getAttribute('data-mode')); break;
+      case 'draw-round': doSelectDrawRound(el.getAttribute('data-round')); break;
       case 'draw-generate': doGenerateDraw(false); break;
       case 'draw-regenerate': doGenerateDraw(true); break;
       case 'draw-clear': doClearDraw(); break;
       case 'save-score': doSaveScore(el.getAttribute('data-match')); break;
+      case 'entry-round': doEntryRoundAction(el, 'toggle'); break;
+      case 'entry-round-all': doEntryRoundAction(el, 'all'); break;
+      case 'entry-round-none': doEntryRoundAction(el, 'none'); break;
+      case 'day-round': doDayRoundAction(el, 'toggle'); break;
+      case 'day-round-all': doDayRoundAction(el, 'all'); break;
+      case 'day-round-none': doDayRoundAction(el, 'none'); break;
+      case 'op-add-members': doOpAddMembers(); break;
+      case 'op-add-guest': doOpAddGuest(); break;
+      case 'admin-delete-entry': doAdminDeleteEntry(el); break;
+      case 'manual-slot': doManualSlot(el.getAttribute('data-slot')); break;
+      case 'manual-pick': doManualPick(el.getAttribute('data-id')); break;
+      case 'manual-save': doManualSave(); break;
+      case 'manual-clear':
+        ui.manual.slots = [null, null, null, null]; ui.manual.scoreA = ''; ui.manual.scoreB = ''; ui.manual.search = ''; ui.manual.newGroupName = '';
+        renderManualSection();
+        break;
+      case 'manual-edit-cancel': doManualEditCancel(); break;
+      case 'match-edit': doMatchEdit(el.getAttribute('data-match')); break;
+      case 'match-delete': doMatchDelete(el.getAttribute('data-match')); break;
       case 'cloud-badge': cloudBadgeClick(); break;
       case 'cloud-save-connect': cloudSaveConnect(); break;
       case 'cloud-test': cloudTestConnection(); break;
@@ -3064,6 +4156,20 @@ table.data-table{width:100%;border-collapse:collapse;font-size:13.5px;min-width:
       } else if (t.id === 'adminMemberSearch') {
         var box = document.getElementById('memberAdminList');
         if (box) box.innerHTML = buildMemberAdminRows(t.value);
+      } else if (t.id === 'opMemberSearch') {
+        ui.opSearch = t.value;
+        var ob = document.getElementById('opMemberList');
+        var ot = currentTournament(state);
+        if (ob && ot) ob.innerHTML = buildOpMemberRowsHTML(ot, t.value);
+      } else if (t.id === 'manualSearch') {
+        ui.manual.search = t.value;
+        renderManualPool();
+      } else if (t.id === 'manualScoreA') {
+        ui.manual.scoreA = t.value;
+      } else if (t.id === 'manualScoreB') {
+        ui.manual.scoreB = t.value;
+      } else if (t.id === 'manualNewGroup') {
+        ui.manual.newGroupName = t.value;
       }
     });
     document.addEventListener('change', function (e) {
@@ -3074,7 +4180,23 @@ table.data-table{width:100%;border-collapse:collapse;font-size:13.5px;min-width:
       else if (t.id === 'addGender') { syncAddMemberLevelOptions(); }
       else if (t.id === 'applyMemberSelect') { fillApplyFromMember(t.value); }
       else if (t.id === 'atType') { toggleQuarterField(); }
+      else if (t.id === 'opGuestGender') { syncOpGuestLevelOptions(); }
+      else if (t.id === 'manualGroup') {
+        ui.manual.group = t.value;
+        ui.manual.slots = [null, null, null, null];
+        renderManualSection();
+      }
+      else if (t.id === 'manualRound') { ui.manual.round = toInt(t.value, 1, ROUND_COUNT) || 1; renderManualSection(); }
+      else if (t.id === 'manualCourt') { ui.manual.court = toInt(t.value, 1, 4) || 1; }
+      else if (t.id === 'manualOnlyRound') { ui.manual.onlyAttending = !!t.checked; renderManualSection(); }
+      else if (t.id === 'manualNewGroup') { ui.manual.newGroupName = t.value; }
       else if (t.id === 'importFile') { var f = t.files && t.files[0]; if (f) handleImportFile(f); t.value = ''; }
+      else if (t.getAttribute && t.getAttribute('data-op-member')) {
+        var omid = t.getAttribute('data-op-member');
+        if (t.checked) ui.opSelected[omid] = true; else delete ui.opSelected[omid];
+        updateOpAddCount();
+      }
+      else if (t.getAttribute && t.getAttribute('data-entry-field')) { updateEntryField(t); }
       else if (t.getAttribute && t.getAttribute('data-member-field')) { updateMemberField(t); }
     });
   }
@@ -3442,6 +4564,30 @@ table.data-table{width:100%;border-collapse:collapse;font-size:13.5px;min-width:
       if (t.draw) { drawModes[t.id] = normalizeDrawMode(t.draw.mode); hasDraw = true; }
     });
     if (hasDraw) put('teras_settings', 'draw_modes', { key: 'draw_modes', value: drawModes });
+    // 참석 라운드(1R~6R)는 스키마 변경 없이 teras_settings jsonb 키로 동기화 (값이 있을 때만 행 생성)
+    var entryRounds = {}, hasEntryRounds = false;
+    (st.tournaments || []).forEach(function (t) {
+      (t.applicants || []).forEach(function (a) {
+        var rr = normalizeRounds(a.rounds);
+        if (!roundHasAny(rr)) return;
+        if (!entryRounds[t.id]) entryRounds[t.id] = {};
+        entryRounds[t.id][a.id] = rr;
+        hasEntryRounds = true;
+      });
+    });
+    if (hasEntryRounds) put('teras_settings', 'tournament_entry_rounds', { key: 'tournament_entry_rounds', value: entryRounds });
+    var dailyRounds = {}, hasDailyRounds = false;
+    Object.keys(st.daily || {}).sort().forEach(function (date) {
+      var day = st.daily[date] || {};
+      Object.keys(day.rounds || {}).forEach(function (mid) {
+        var rr = normalizeRounds(day.rounds[mid]);
+        if (!roundHasAny(rr)) return;
+        if (!dailyRounds[date]) dailyRounds[date] = {};
+        dailyRounds[date][mid] = rr;
+        hasDailyRounds = true;
+      });
+    });
+    if (hasDailyRounds) put('teras_settings', 'daily_attendance_rounds', { key: 'daily_attendance_rounds', value: dailyRounds });
     put('teras_settings', 'arrival_closed', { key: 'arrival_closed', value: clone(st.arrivalClosed || { am: false, pm: false, eve: false }) });
     put('teras_settings', 'app_meta', { key: 'app_meta', value: { app: APP_ID, year: YEAR, version: 1 } });
     return out;
@@ -3499,7 +4645,7 @@ table.data-table{width:100%;border-collapse:collapse;font-size:13.5px;min-width:
     var members = (remote.teras_members || []).map(rowToMember);
     var daily = {};
     function dayOf(date) {
-      if (!daily[date]) daily[date] = { checks: {}, arrivals: {}, results: {} };
+      if (!daily[date]) daily[date] = { checks: {}, arrivals: {}, results: {}, rounds: {} };
       return daily[date];
     }
     (remote.teras_daily_attendance || []).forEach(function (r) {
@@ -3525,8 +4671,23 @@ table.data-table{width:100%;border-collapse:collapse;font-size:13.5px;min-width:
     });
 
     var drawModes = {};
+    var entryRounds = {};
+    var dailyRounds = {};
     (remote.teras_settings || []).forEach(function (r) {
       if (r.key === 'draw_modes' && r.value && typeof r.value === 'object') drawModes = r.value;
+      if (r.key === 'tournament_entry_rounds' && r.value && typeof r.value === 'object') entryRounds = r.value;
+      if (r.key === 'daily_attendance_rounds' && r.value && typeof r.value === 'object') dailyRounds = r.value;
+    });
+    Object.keys(dailyRounds).forEach(function (date) {
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return;
+      var per = dailyRounds[date];
+      if (!per || typeof per !== 'object') return;
+      Object.keys(per).forEach(function (mid) {
+        if (!mid) return;
+        var rr = normalizeRounds(per[mid]);
+        if (!roundHasAny(rr)) return;
+        dayOf(date).rounds[mid] = rr;
+      });
     });
     var tourMap = {}, tournaments = [];
     (remote.teras_tournaments || []).forEach(function (r) {
@@ -3539,7 +4700,10 @@ table.data-table{width:100%;border-collapse:collapse;font-size:13.5px;min-width:
     (remote.teras_tournament_entries || []).forEach(function (r) {
       var t = tourMap[String(r.tournament_id || '')];
       if (!t) return;
-      t.applicants.push(rowToEntry(r));
+      var ent = rowToEntry(r);
+      var tRounds = entryRounds[t.id];
+      if (tRounds && tRounds[ent.id]) ent.rounds = normalizeRounds(tRounds[ent.id]);
+      t.applicants.push(ent);
     });
     var buckets = {};
     function bucket(tid) {
@@ -3565,7 +4729,7 @@ table.data-table{width:100%;border-collapse:collapse;font-size:13.5px;min-width:
     Object.keys(buckets).forEach(function (tid) {
       var t = tourMap[tid], b = buckets[tid];
       if (!t) return;
-      var groups = [], ok = b.groups.length > 0 && b.matches.length > 0;
+      var groups = [], ok = b.groups.length > 0;
       for (var i = 0; i < b.groups.length; i++) {
         if (!b.groups[i]) { ok = false; break; }
         groups.push(b.groups[i]);
@@ -3655,6 +4819,21 @@ table.data-table{width:100%;border-collapse:collapse;font-size:13.5px;min-width:
     if (ui.tid && !findTournament(state, ui.tid)) ui.tid = null;
     if (ui.adminEditId && !findTournament(state, ui.adminEditId)) ui.adminEditId = null;
     if (ui.modalMid && !memberById(state, ui.modalMid)) { ui.modalMid = null; closeModal(); }
+    if (!ui.manual) ui.manual = { editId: null, group: null, newGroupName: '', round: 1, court: 1, slots: [null, null, null, null], scoreA: '', scoreB: '', search: '', onlyAttending: true };
+    if (ui.manual.editId) {
+      var tt = ui.tid ? findTournament(state, ui.tid) : null;
+      if (!tt || !tt.draw || !findMatchInDraw(tt.draw, ui.manual.editId)) {
+        ui.manual.editId = null; ui.manual.slots = [null, null, null, null]; ui.manual.scoreA = ''; ui.manual.scoreB = '';
+      }
+    }
+    if (ui.opSelected) {
+      var tcur = ui.tid ? findTournament(state, ui.tid) : null;
+      var keep = {};
+      Object.keys(ui.opSelected).forEach(function (mid) {
+        if (ui.opSelected[mid] && memberById(state, mid) && !(tcur && findEntryByMember(tcur, mid))) keep[mid] = true;
+      });
+      ui.opSelected = keep;
+    }
   }
 
   function cloudConnect(opts) {
@@ -4089,6 +5268,25 @@ table.data-table{width:100%;border-collapse:collapse;font-size:13.5px;min-width:
       groupDistributionText: groupDistributionText, groupBalanceStats: groupBalanceStats,
       setDrawMode: function (m) { ui.drawMode = normalizeDrawMode(m); ui.drawModeTid = ui.tid; if (state) { var tc = currentTournament(state); if (tc) renderTabContent(state, tc); } },
       generateKdkDraw: generateKdkDraw, computeStandings: computeStandings, setMatchScore: setMatchScore,
+      ROUND_COUNT: ROUND_COUNT, emptyRounds: emptyRounds, normalizeRounds: normalizeRounds, roundHasAny: roundHasAny,
+      roundCountOf: roundCountOf, roundTimeLabels: roundTimeLabels, roundSlotMinutes: roundSlotMinutes,
+      findEntry: findEntry, findEntryByMember: findEntryByMember, entryUsedInDraw: entryUsedInDraw,
+      adminAddEntry: adminAddEntry, adminUpdateEntry: adminUpdateEntry, adminDeleteEntry: adminDeleteEntry,
+      toggleEntryRound: toggleEntryRound, setEntryRounds: setEntryRounds, applicantsForRound: applicantsForRound, roundAttendingCount: roundAttendingCount,
+      dayRoundsOf: dayRoundsOf, toggleDayRound: toggleDayRound, setDayRounds: setDayRounds,
+      findMatchInDraw: findMatchInDraw, nextGroupName: nextGroupName, parseManualScore: parseManualScore, pruneDrawGroups: pruneDrawGroups,
+      manualAddMatch: manualAddMatch, manualUpdateMatch: manualUpdateMatch, deleteMatch: deleteMatch,
+      buildEntryListHTML: buildEntryListHTML, buildOperatorEntryBoxHTML: buildOperatorEntryBoxHTML, buildOpMemberRowsHTML: buildOpMemberRowsHTML,
+      buildRoundBarHTML: buildRoundBarHTML, buildDrawRoundTargetHTML: buildDrawRoundTargetHTML, buildManualEntryHTML: buildManualEntryHTML,
+      buildManualPoolHTML: buildManualPoolHTML, buildManualPoolMetaHTML: buildManualPoolMetaHTML, manualPoolState: manualPoolState,
+      effectiveManualGroup: effectiveManualGroup, effectiveManualRound: effectiveManualRound, effectiveManualCourt: effectiveManualCourt,
+      refreshEntryList: refreshEntryList, renderManualSection: renderManualSection, renderManualPool: renderManualPool,
+      renderCheckin: renderCheckin, renderTournament: renderTournament, renderTabContent: renderTabContent,
+      doSelectDrawRound: doSelectDrawRound, doEntryRoundAction: doEntryRoundAction, doDayRoundAction: doDayRoundAction,
+      doOpAddMembers: doOpAddMembers, doOpAddGuest: doOpAddGuest, doAdminDeleteEntry: doAdminDeleteEntry, updateEntryField: updateEntryField,
+      doManualSlot: doManualSlot, doManualPick: doManualPick, doManualSave: doManualSave, doManualEditCancel: doManualEditCancel,
+      doMatchEdit: doMatchEdit, doMatchDelete: doMatchDelete, syncOpGuestLevelOptions: syncOpGuestLevelOptions, updateOpAddCount: updateOpAddCount,
+      handleAction: handleAction,
       annualRecords: annualRecords, tournamentStats: tournamentStats,
       setNow: function (dateStr, minutes) { nowOverride = dateStr ? { date: dateStr, minutes: (minutes == null ? 540 : minutes) } : null; },
       setDemo: function (v) { demo = !!v; },
