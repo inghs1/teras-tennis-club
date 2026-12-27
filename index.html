@@ -378,14 +378,14 @@ table.data-table{width:100%;border-collapse:collapse;font-size:13.5px;min-width:
 .footer{margin-top:36px;padding:18px 0 8px;color:var(--muted);font-size:12.5px;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;border-top:1px solid var(--line)}
 .footer b{color:var(--ink)}
 
-/* ---------- 참석 라운드 (1R~6R) ---------- */
-.round-bar{display:grid;grid-template-columns:auto repeat(6,minmax(0,1fr)) auto;gap:4px;align-items:stretch;margin-top:8px}
-.rbtn{border:1px solid #cfdcd4;background:#f7faf8;border-radius:8px;padding:4px 2px;text-align:center;font-weight:800;font-size:12px;line-height:1.1;color:#40564c;min-height:36px;min-width:0;overflow:hidden}
+/* ---------- 참석 라운드 (30분당 1라운드 · 1R~{N}R 동적: 3시간=6R, 4시간=8R ... 10R) ---------- */
+.round-bar{display:flex;gap:4px;align-items:stretch;margin-top:8px}
+.rbtn{flex:1 1 0;border:1px solid #cfdcd4;background:#f7faf8;border-radius:8px;padding:4px 2px;text-align:center;font-weight:800;font-size:12px;line-height:1.1;color:#40564c;min-height:36px;min-width:0;overflow:hidden}
 .rbtn b{display:block;font-size:12px;font-weight:800}
 .rbtn small{display:block;font-size:9px;font-weight:700;color:var(--muted);letter-spacing:-.2px;line-height:1.15}
 .rbtn.on{background:var(--forest);border-color:var(--forest);color:#fff}
 .rbtn.on small{color:#cbfa43}
-.rbtn-all,.rbtn-none{padding:4px 7px;font-size:11.5px;white-space:nowrap}
+.rbtn-all,.rbtn-none{flex:0 0 auto;padding:4px 7px;font-size:11.5px;white-space:nowrap}
 .rbtn-all.on{background:var(--lime);border-color:#b6e535;color:var(--forest-dark)}
 .rbtn-none{color:#8a5a4e}
 .rbtn:hover:not(:disabled){border-color:var(--forest)}
@@ -508,6 +508,13 @@ table.data-table{width:100%;border-collapse:collapse;font-size:13.5px;min-width:
 .manual-locked-box .mlb-btn{flex:none}
 .manual-panel.manual-flash{box-shadow:0 0 0 3px rgba(157,204,58,.65);border-color:#9dcc3a;transition:box-shadow .2s}
 
+/* 일일 모임 시간 선택 · 운영자 모임 시간 힌트 */
+.day-duration-row{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin:4px 0 2px}
+.day-duration-pick{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:800;color:#40564c}
+.day-duration-pick select{height:32px;max-width:100%;border:1px solid #cfdcd4;border-radius:8px;padding:0 8px;background:#fff;font-weight:700;font-size:12.5px;color:#1d3a2f}
+.day-duration-hint{font-size:11.5px;font-weight:700;color:var(--muted)}
+.form-grid .duration-hint{display:flex;align-items:center;min-height:40px;padding:0 10px;border-radius:8px;background:#f3f7f4;font-size:12px;font-weight:700;color:#294b3e}
+
 @media (max-width:920px){
   .daily-play,.tab-layout{grid-template-columns:1fr}
   .stat-grid{grid-template-columns:repeat(2,1fr)}
@@ -567,7 +574,11 @@ table.data-table{width:100%;border-collapse:collapse;font-size:13.5px;min-width:
   .manual-locked-box .mlb-btn{width:100%;min-height:42px}
   .daily-rank-tabs{grid-template-columns:repeat(3,1fr)}
   .entry-row{padding:9px 9px}
-  .round-bar{gap:3px}
+  /* 모바일: 참석 · 불참을 첫 줄(2칸씩)에 두고 라운드 버튼은 4칸씩 줄바꿈 (6R=4+2, 8R=4+4, 10R=4+4+2) */
+  .round-bar{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}
+  .round-bar .rbtn{flex:none}
+  .rbtn-all{grid-column:1 / span 2;grid-row:1}
+  .rbtn-none{grid-column:3 / span 2;grid-row:1}
   .rbtn{padding:3px 1px;min-height:34px;border-radius:7px}
   .rbtn b{font-size:11px}
   .rbtn small{font-size:8px}
@@ -760,37 +771,83 @@ table.data-table{width:100%;border-collapse:collapse;font-size:13.5px;min-width:
     return ap + ' ' + pad2(h12) + ':' + pad2(m);
   }
 
-  /* 참석 라운드 (1R~6R) 도우미 — teras-web 과 같은 규칙: 참석(전체) · 1R~6R 개별 · 불참(전체 해제) */
-  var ROUND_COUNT = 6;
-  function emptyRounds() { return [false, false, false, false, false, false]; }
+  /* 참석 라운드 도우미 — 30분당 1라운드(고정 간격) · 모임 시간에 따라 라운드 수 자동 계산
+     (1시간=2R, 2시간=4R, 3시간=6R, 4시간=8R ... 최대 5시간=10R)
+     규칙은 teras-web 과 같음: 참석(전체) · 1R~{N}R 개별 · 불참(전체 해제) */
+  var ROUND_MINUTES = 30;               /* 30분당 1라운드 */
+  var DEFAULT_DURATION_HOURS = 3;       /* 기본 모임 시간 3시간 → 6라운드 (기존 대회·기존 6칸 체크와 호환) */
+  var MAX_DURATION_HOURS = 5;           /* 5시간 → 10라운드 */
+  var DEFAULT_ROUND_COUNT = DEFAULT_DURATION_HOURS * 60 / ROUND_MINUTES;   /* 6 */
+  var MAX_ROUND_COUNT = MAX_DURATION_HOURS * 60 / ROUND_MINUTES;           /* 10 */
+  var DURATION_OPTIONS = [1, 1.5, 2, 2.5, 3, 3.5, 4, 4.5, 5];
+  function normalizeDurationHours(h) {
+    var n = Number(h);
+    if (!isFinite(n) || n <= 0) return DEFAULT_DURATION_HOURS;
+    if (n < 1) n = 1;
+    if (n > MAX_DURATION_HOURS) n = MAX_DURATION_HOURS;
+    return Math.round(n * 2) / 2;
+  }
+  /* 30분당 1라운드: 3시간 → 6R, 4시간 → 8R, 2시간 → 4R */
+  function roundCountForDuration(h) { return Math.round(normalizeDurationHours(h) * 60 / ROUND_MINUTES); }
+  function tournamentRoundCount(t) { return roundCountForDuration(t && t.durationHours); }
+  function dayRoundCount(st, date) {
+    var day = (st && st.daily) ? st.daily[date] : null;
+    return roundCountForDuration(day && day.durationHours);
+  }
+  function fmtDurationHours(h) { var n = normalizeDurationHours(h); return (n % 1 === 0 ? String(n) : n.toFixed(1)) + '시간'; }
+  function durationLabel(h) { var n = normalizeDurationHours(h); return fmtDurationHours(n) + ' (' + roundCountForDuration(n) + 'R)'; }
+  function endTimeLabel(timeStr, h) {
+    var mm = /^(\d{1,2}):(\d{2})$/.exec(String(timeStr || ''));
+    if (!mm) return '';
+    var total = (Number(mm[1]) * 60 + Number(mm[2]) + Math.round(normalizeDurationHours(h) * 60)) % (24 * 60);
+    return pad2(Math.floor(total / 60)) + ':' + pad2(total % 60);
+  }
+  function durationHintText(timeStr, h) {
+    var end = endTimeLabel(timeStr, h);
+    return (timeStr || '--:--') + (end ? ' ~ ' + end : '') + ' · ' + fmtDurationHours(h) + ' · ' + roundCountForDuration(h) + '라운드 (30분당 1라운드)';
+  }
+  function durationOptionsHtml(selH) {
+    var cur = normalizeDurationHours(selH);
+    return DURATION_OPTIONS.map(function (h) {
+      return '<option value="' + h + '"' + (cur === h ? ' selected' : '') + '>' + durationLabel(h) + '</option>';
+    }).join('');
+  }
+  function roundRangeLabel(count) {
+    var n = Number(count);
+    if (!(n >= 1)) n = DEFAULT_ROUND_COUNT;
+    return '1R~' + Math.min(MAX_ROUND_COUNT, Math.round(n)) + 'R';
+  }
+  /* 저장된 라운드 배열은 길이가 달라도(기존 6칸 · 8칸 · 10칸) 앞에서부터 true/false 를 그대로 보존하고
+     모자란 칸은 false 로 채워 항상 MAX_ROUND_COUNT(10)칸으로 정규화한다. */
+  function emptyRounds() { var out = []; for (var i = 0; i < MAX_ROUND_COUNT; i++) out.push(false); return out; }
   function normalizeRounds(arr) {
     var out = [];
-    for (var i = 0; i < ROUND_COUNT; i++) out.push(!!(arr && arr[i]));
+    for (var i = 0; i < MAX_ROUND_COUNT; i++) out.push(!!(arr && arr[i]));
     return out;
   }
   function roundHasAny(r) { return !!(r && r.some(function (v) { return !!v; })); }
-  function roundCountOf(r) { var n = 0; if (r) for (var i = 0; i < r.length; i++) if (r[i]) n++; return n; }
-  function roundAllOn(r) { if (!r || r.length < ROUND_COUNT) return false; for (var i = 0; i < ROUND_COUNT; i++) if (!r[i]) return false; return true; }
-  function roundLabel(i) { return (i + 1) + 'R'; }
-  /* 대회 시작 시간 + 경기 형식(예: 30분 + 휴식 5분)으로 1R~6R 대략 시작 시각을 계산 */
-  function roundSlotMinutes(t) {
-    var fmt = String(t && t.gameFormat || '');
-    var m = /(\d+)\s*분/.exec(fmt);
-    var rest = /휴식\s*(\d+)\s*분/.exec(fmt);
-    var game = m ? Number(m[1]) : 30;
-    var gap = rest ? Number(rest[1]) : 5;
-    if (!(game > 0)) game = 30;
-    if (!(gap >= 0)) gap = 5;
-    return game + gap;
+  function roundCountOf(r, limit) {
+    var n = 0, max = Math.min(typeof limit === 'number' && limit > 0 ? Math.round(limit) : MAX_ROUND_COUNT, MAX_ROUND_COUNT);
+    if (r) for (var i = 0; i < max; i++) if (r[i]) n++;
+    return n;
   }
+  function roundAllOn(r, limit) {
+    if (!r) return false;
+    var max = Math.min(typeof limit === 'number' && limit > 0 ? Math.round(limit) : MAX_ROUND_COUNT, MAX_ROUND_COUNT);
+    for (var i = 0; i < max; i++) if (!r[i]) return false;
+    return true;
+  }
+  function roundLabel(i) { return (i + 1) + 'R'; }
+  /* 대회 시작 시간과 30분 간격으로 1R~{N}R 시작 시각을 계산 (예: 19:00 · 4시간 → 1R 19:00 … 8R 22:30) */
+  function roundSlotMinutes(t) { return ROUND_MINUTES; }
   function roundTimeLabels(t) {
     var mm = /^(\d{1,2}):(\d{2})$/.exec(String(t && t.time || ''));
     if (!mm) return null;
     var start = Number(mm[1]) * 60 + Number(mm[2]);
-    var slot = roundSlotMinutes(t);
+    var count = tournamentRoundCount(t);
     var out = [];
-    for (var i = 0; i < ROUND_COUNT; i++) {
-      var v = (start + i * slot) % (24 * 60);
+    for (var i = 0; i < count; i++) {
+      var v = (start + i * ROUND_MINUTES) % (24 * 60);
       out.push(pad2(Math.floor(v / 60)) + ':' + pad2(v % 60));
     }
     return out;
@@ -853,7 +910,7 @@ table.data-table{width:100%;border-collapse:collapse;font-size:13.5px;min-width:
     function mk(o) {
       return {
         id: o.id, type: o.type, quarter: o.quarter, title: o.title, date: o.date, time: o.time,
-        gameFormat: '30분 + 휴식 5분', courts: [1, 2, 3, 4], venue: '김포 TeRaS 홈코트 (예시 장소)',
+        gameFormat: '30분 + 휴식 5분', durationHours: DEFAULT_DURATION_HOURS, courts: [1, 2, 3, 4], venue: '김포 TeRaS 홈코트 (예시 장소)',
         capacity: 32, public: true, done: false, sample: true, notice: o.notice,
         applicants: [], draw: null, createdAt: now
       };
@@ -910,15 +967,15 @@ table.data-table{width:100%;border-collapse:collapse;font-size:13.5px;min-width:
     ['김효성', '박은준', '최선미', '김민우', '박희윤', '이상진', '전준호', '최정민'].forEach(function (n, i) {
       day.checks[byName[n]] = { at: now, left: n === '최정민' };
     });
-    // 시범모드 1R~6R 라운드 참석 예시
-    day.rounds[byName['김효성']] = [true, true, true, true, true, true];
-    day.rounds[byName['박은준']] = [true, true, true, false, false, false];
-    day.rounds[byName['최선미']] = [true, true, false, false, false, false];
-    day.rounds[byName['김민우']] = [true, true, true, true, false, false];
-    day.rounds[byName['박희윤']] = [false, true, true, true, true, false];
-    day.rounds[byName['이상진']] = [true, false, true, false, true, false];
-    day.rounds[byName['전준호']] = [true, true, true, true, true, true];
-    day.rounds[byName['최정민']] = [true, false, false, false, false, false];
+    // 시범모드 라운드 참석 예시 (8칸 예시 — 오늘 모임 시간을 4시간(8R)으로 바꾸면 7R·8R 체크까지 보인다)
+    day.rounds[byName['김효성']] = [true, true, true, true, true, true, true, true];
+    day.rounds[byName['박은준']] = [true, true, true, false, false, false, false, false];
+    day.rounds[byName['최선미']] = [true, true, false, false, false, false, false, false];
+    day.rounds[byName['김민우']] = [true, true, true, true, false, false, false, false];
+    day.rounds[byName['박희윤']] = [false, true, true, true, true, false, true, false];
+    day.rounds[byName['이상진']] = [true, false, true, false, true, false, true, false];
+    day.rounds[byName['전준호']] = [true, true, true, true, true, true, true, true];
+    day.rounds[byName['최정민']] = [true, false, false, false, false, false, false, false];
     day.arrivals[byName['김효성']] = { period: 'am', at: now };
     day.arrivals[byName['최선미']] = { period: 'am', at: now };
     day.arrivals[byName['박은준']] = { period: 'pm', at: now };
@@ -937,14 +994,15 @@ table.data-table{width:100%;border-collapse:collapse;font-size:13.5px;min-width:
       ['박희윤', '남', 'B'], ['이상진', '남', 'B'], ['전준호', '남', 'C'], ['김성수', '남', 'C'],
       ['고혜란', '여', 'GUK'], ['김미나', '여', 'GAE']
     ];
-    // 시범모드 대회 참가자 1R~6R 참석 라운드 예시
+    // 시범모드 대회 참가자 참석 라운드 예시 (8칸 — 기본 모임 시간 3시간(6R)에서는 1R~6R만 보이고,
+    // 운영자 탭에서 대회 모임 시간을 4시간(8R)으로 바꾸면 7R·8R 체크까지 그대로 나타난다)
     var demoRounds = [
-      [true, true, true, true, true, true], [true, true, true, false, false, false],
-      [true, true, true, true, false, false], [true, true, false, false, false, false],
-      [true, true, true, true, true, false], [false, true, true, true, false, false],
-      [true, true, true, true, true, true], [true, true, true, false, false, false],
-      [true, true, true, true, true, true], [true, true, false, false, false, false],
-      [true, true, true, true, false, false]
+      [true, true, true, true, true, true, true, true], [true, true, true, false, false, false, false, false],
+      [true, true, true, true, false, false, false, false], [true, true, false, false, false, false, false, false],
+      [true, true, true, true, true, false, true, false], [false, true, true, true, false, false, false, false],
+      [true, true, true, true, true, true, true, true], [true, true, true, false, false, false, false, false],
+      [true, true, true, true, true, true, true, true], [true, true, false, false, false, false, false, false],
+      [true, true, true, true, false, false, false, false]
     ];
     demoApps.forEach(function (row, i) {
       ev.applicants.push({
@@ -990,7 +1048,7 @@ table.data-table{width:100%;border-collapse:collapse;font-size:13.5px;min-width:
       Object.keys(raw.daily).forEach(function (date) {
         if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return;
         var d = raw.daily[date] || {};
-        var day = { checks: {}, arrivals: {}, results: {}, rounds: {} };
+        var day = { checks: {}, arrivals: {}, results: {}, rounds: {}, durationHours: normalizeDurationHours(d.durationHours) };
         if (d.checks && typeof d.checks === 'object') {
           Object.keys(d.checks).forEach(function (mid) {
             if (!memberIds[mid]) return;
@@ -1018,7 +1076,7 @@ table.data-table{width:100%;border-collapse:collapse;font-size:13.5px;min-width:
             };
           });
         }
-        // 일일 출석자 1R~6R 참석 라운드 (출석한 회원만 유지 · 전체 false 는 생략)
+        // 일일 출석자 참석 라운드 (30분당 1라운드 · 10칸 정규화로 기존 6칸 값 보존 · 출석한 회원만 유지 · 전체 false 는 생략)
         if (d.rounds && typeof d.rounds === 'object') {
           Object.keys(d.rounds).forEach(function (mid) {
             if (!memberIds[mid] || !day.checks[mid]) return;
@@ -1093,7 +1151,7 @@ table.data-table{width:100%;border-collapse:collapse;font-size:13.5px;min-width:
             var sa = sc(m.scoreA), sb = sc(m.scoreB);
             matches.push({
               id: mid2, no: toInt(m.no, 1, 999) || (mi + 1), group: toInt(m.group, 0, 99) || 0,
-              round: toInt(m.round, 1, 9) || 1,
+              round: toInt(m.round, 1, MAX_ROUND_COUNT) || 1,
               court: toInt(m.court, 1, 4) || 1,
               teamA: [String(m.teamA[0]), String(m.teamA[1])], teamB: [String(m.teamB[0]), String(m.teamB[1])],
               scoreA: sa, scoreB: sb, updatedAt: m.updatedAt || null
@@ -1108,7 +1166,8 @@ table.data-table{width:100%;border-collapse:collapse;font-size:13.5px;min-width:
         ts.push({
           id: id, type: t.type === 'regular' ? 'regular' : 'event',
           quarter: t.type === 'regular' ? (toInt(t.quarter, 1, 4) || 1) : null,
-          title: title, date: date, time: time, gameFormat: String(t.gameFormat || '30분 + 휴식 5분').slice(0, 40),
+          title: title, date: date, time: time, durationHours: normalizeDurationHours(t.durationHours),
+          gameFormat: String(t.gameFormat || '30분 + 휴식 5분').slice(0, 40),
           courts: courts, venue: String(t.venue || '').slice(0, 80), capacity: capacity,
           public: t.public !== false, done: !!t.done, sample: !!t.sample,
           notice: String(t.notice || '').slice(0, 400),
@@ -1394,7 +1453,7 @@ table.data-table{width:100%;border-collapse:collapse;font-size:13.5px;min-width:
   }
 
   /* =====================================================================
-     핵심 로직 — 참석 라운드(1R~6R) · 운영자 참가자 관리 · 수기 대진
+     핵심 로직 — 참석 라운드(30분당 1라운드 · 모임 시간에 따라 1R~NR) · 운영자 참가자 관리 · 수기 대진
      ===================================================================== */
   function findEntry(t, aid) {
     if (!t || !t.applicants) return null;
@@ -1506,14 +1565,15 @@ table.data-table{width:100%;border-collapse:collapse;font-size:13.5px;min-width:
     return { ok: true, applicant: removed };
   }
 
-  /* 대회 참가자 1R~6R 참석 체크 */
+  /* 대회 참가자 참석 라운드 체크 — 대회 모임 시간에 따른 라운드 수(tournamentRoundCount) 기준 */
   function toggleEntryRound(st, tid, aid, idx) {
     var t = findTournament(st, tid);
     if (!t) return { ok: false, error: '대회를 찾을 수 없습니다.' };
     var a = findEntry(t, aid);
     if (!a) return { ok: false, error: '참가자를 찾을 수 없습니다.' };
     var i = Number(idx);
-    if (!(i >= 0 && i < ROUND_COUNT)) return { ok: false, error: '라운드는 1R~6R 중에서 선택할 수 있습니다.' };
+    var rc = tournamentRoundCount(t);
+    if (!(i >= 0 && i < rc)) return { ok: false, error: '라운드는 ' + roundRangeLabel(rc) + ' 중에서 선택할 수 있습니다.' };
     var r = entryRoundsOf(a);
     r[i] = !r[i];
     a.rounds = r;
@@ -1524,31 +1584,39 @@ table.data-table{width:100%;border-collapse:collapse;font-size:13.5px;min-width:
     if (!t) return { ok: false, error: '대회를 찾을 수 없습니다.' };
     var a = findEntry(t, aid);
     if (!a) return { ok: false, error: '참가자를 찾을 수 없습니다.' };
+    var rc = tournamentRoundCount(t);
     var r = emptyRounds();
-    if (mode === 'all') { for (var i = 0; i < ROUND_COUNT; i++) r[i] = true; }
+    if (mode === 'all') { for (var i = 0; i < rc; i++) r[i] = true; }
     else if (mode !== 'none') return { ok: false, error: '잘못된 요청입니다.' };
     a.rounds = r;
     return { ok: true, rounds: r };
   }
   function applicantsForRound(t, roundNo) {
     if (!t) return [];
-    var rn = toInt(roundNo, 1, ROUND_COUNT);
+    var rn = toInt(roundNo, 1, tournamentRoundCount(t));
     if (!rn) return t.applicants.slice();
     return t.applicants.filter(function (a) { return !!(a.rounds && a.rounds[rn - 1]); });
   }
   function roundAttendingCount(t, roundNo) { return applicantsForRound(t, roundNo).length; }
 
-  /* 일일 출석자 1R~6R 참석 체크 */
+  /* 일일 출석자 참석 라운드 체크 — 날짜별 모임 시간(dayRoundCount) 기준 (기본 3시간 = 6R) */
   function dayRoundsOf(st, date, mid) {
     var day = getDay(st, date, false);
     if (!day || !day.rounds) return emptyRounds();
     return normalizeRounds(day.rounds[mid]);
   }
+  function setDayDuration(st, date, hours) {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(String(date || ''))) return { ok: false, error: '날짜가 올바르지 않습니다.' };
+    var day = getDay(st, date, true);
+    day.durationHours = normalizeDurationHours(hours);
+    return { ok: true, durationHours: day.durationHours, roundCount: roundCountForDuration(day.durationHours) };
+  }
   function toggleDayRound(st, date, mid, idx) {
     var day = getDay(st, date, false);
     if (!day || !day.checks || !day.checks[mid]) return { ok: false, error: '오늘 출석 체크한 회원만 라운드 참석을 체크할 수 있습니다.' };
     var i = Number(idx);
-    if (!(i >= 0 && i < ROUND_COUNT)) return { ok: false, error: '라운드는 1R~6R 중에서 선택할 수 있습니다.' };
+    var rc = dayRoundCount(st, date);
+    if (!(i >= 0 && i < rc)) return { ok: false, error: '라운드는 ' + roundRangeLabel(rc) + ' 중에서 선택할 수 있습니다.' };
     var r = dayRoundsOf(st, date, mid);
     r[i] = !r[i];
     if (roundHasAny(r)) { if (!day.rounds) day.rounds = {}; day.rounds[mid] = r; }
@@ -1558,8 +1626,9 @@ table.data-table{width:100%;border-collapse:collapse;font-size:13.5px;min-width:
   function setDayRounds(st, date, mid, mode) {
     var day = getDay(st, date, false);
     if (!day || !day.checks || !day.checks[mid]) return { ok: false, error: '오늘 출석 체크한 회원만 라운드 참석을 체크할 수 있습니다.' };
+    var rc = dayRoundCount(st, date);
     var r = emptyRounds();
-    if (mode === 'all') { for (var i = 0; i < ROUND_COUNT; i++) r[i] = true; }
+    if (mode === 'all') { for (var i = 0; i < rc; i++) r[i] = true; }
     else if (mode !== 'none') return { ok: false, error: '잘못된 요청입니다.' };
     if (!day.rounds) day.rounds = {};
     if (roundHasAny(r)) day.rounds[mid] = r; else delete day.rounds[mid];
@@ -1609,7 +1678,7 @@ table.data-table{width:100%;border-collapse:collapse;font-size:13.5px;min-width:
     });
     draw.groups = groups;
   }
-  /* inp: { group: 'new' | 0..N, newGroupName, round 1~6, court, teamA:[2], teamB:[2], scoreA, scoreB } */
+  /* inp: { group: 'new' | 0..N, newGroupName, round 1~N(모임 시간에 따른 라운드), court, teamA:[2], teamB:[2], scoreA, scoreB } */
   function manualAddMatch(st, tid, inp) {
     inp = inp || {};
     var t = findTournament(st, tid);
@@ -1623,7 +1692,7 @@ table.data-table{width:100%;border-collapse:collapse;font-size:13.5px;min-width:
     ids.forEach(function (x) { uniq[x] = true; });
     if (Object.keys(uniq).length !== 4) return { ok: false, error: '같은 선수를 두 번 선택할 수 없습니다. 4명을 서로 다르게 선택해 주세요.' };
     for (var i = 0; i < 4; i++) if (!drawParticipant(t, ids[i])) return { ok: false, error: '참가 명단에 없는 선수가 포함되어 있습니다.' };
-    var roundNo = toInt(inp.round, 1, ROUND_COUNT) || 1;
+    var roundNo = toInt(inp.round, 1, tournamentRoundCount(t)) || 1;
     var courts = (t.courts && t.courts.length) ? t.courts : [1];
     var court = toInt(inp.court, 1, 4);
     if (court === null || courts.indexOf(court) < 0) court = courts[0];
@@ -1692,7 +1761,7 @@ table.data-table{width:100%;border-collapse:collapse;font-size:13.5px;min-width:
     for (var i = 0; i < 4; i++) {
       if (roster.indexOf(ids[i]) < 0) return { ok: false, error: '『' + g.name + '』 조에 속한 선수만 선택할 수 있습니다.' };
     }
-    var roundNo = toInt(inp.round, 1, 9) || Number(m.round) || 1;
+    var roundNo = toInt(inp.round, 1, tournamentRoundCount(t)) || Number(m.round) || 1;
     var courts = (t.courts && t.courts.length) ? t.courts : [1];
     var court = toInt(inp.court, 1, 4);
     if (court === null || courts.indexOf(court) < 0) court = courts[0];
@@ -2075,7 +2144,7 @@ table.data-table{width:100%;border-collapse:collapse;font-size:13.5px;min-width:
     var t = findTournament(st, tid);
     if (!t) return { ok: false, error: '대회를 찾을 수 없습니다.' };
     if (t.draw && !opts.replace) return { ok: false, error: '이미 대진이 확정된 대회입니다.' };
-    var roundNo = toInt(opts.round, 1, ROUND_COUNT) || 0;
+    var roundNo = toInt(opts.round, 1, tournamentRoundCount(t)) || 0;
     var pool = roundNo ? t.applicants.filter(function (a) { return !!(a.rounds && a.rounds[roundNo - 1]); }) : t.applicants;
     if (pool.length < 4) {
       return { ok: false, error: info.label + ' 대진을 편성하려면 최소 4명이 필요합니다.' + (roundNo ? ' (' + roundNo + 'R 참석자 ' + pool.length + '명)' : '') };
@@ -2426,21 +2495,24 @@ table.data-table{width:100%;border-collapse:collapse;font-size:13.5px;min-width:
     dl.innerHTML = state.members.map(function (m) { return '<option value="' + esc(m.name) + '"></option>'; }).join('');
   }
 
-  /* 1R~6R 라운드 버튼 묶음 — 참석(전체) · 1R~6R 개별(시간 힌트 포함) · 불참(전체 해제) */
+  /* 1R~{N}R 라운드 버튼 묶음 — 참석(전체) · 개별(30분 간격 시간 힌트 포함) · 불참(전체 해제)
+     opts.roundCount = 대회(또는 오늘) 모임 시간에 따른 라운드 수 (3시간=6R, 4시간=8R) */
   function buildRoundBarHTML(opts) {
+    var count = Math.max(1, Math.min(MAX_ROUND_COUNT, Number(opts.roundCount) || DEFAULT_ROUND_COUNT));
+    var rangeLabel = roundRangeLabel(count);
     var rounds = normalizeRounds(opts.rounds);
     var hints = opts.hints || null;
     var dis = opts.disabled ? ' disabled' : '';
     var attrs = opts.attrs || '';
-    var all = roundAllOn(rounds);
-    var html = '<div class="round-bar" role="group" aria-label="' + esc(opts.ariaName) + ' 1R~6R 참석">';
-    html += '<button type="button" class="rbtn rbtn-all' + (all ? ' on' : '') + '" data-action="' + opts.allAction + '" ' + attrs + dis + ' aria-pressed="' + (all ? 'true' : 'false') + '" title="1R~6R 전체 선택">참석</button>';
-    for (var i = 0; i < ROUND_COUNT; i++) {
+    var all = roundAllOn(rounds, count);
+    var html = '<div class="round-bar" data-rounds="' + count + '" role="group" aria-label="' + esc(opts.ariaName) + ' ' + rangeLabel + ' 참석 (30분당 1라운드)">';
+    html += '<button type="button" class="rbtn rbtn-all' + (all ? ' on' : '') + '" data-action="' + opts.allAction + '" ' + attrs + dis + ' aria-pressed="' + (all ? 'true' : 'false') + '" title="' + rangeLabel + ' 전체 선택">참석</button>';
+    for (var i = 0; i < count; i++) {
       var on = !!rounds[i];
       var hint = hints ? hints[i] : '';
       html += '<button type="button" class="rbtn' + (on ? ' on' : '') + '" data-action="' + opts.action + '" ' + attrs + ' data-round="' + i + '"' + dis + ' aria-pressed="' + (on ? 'true' : 'false') + '" aria-label="' + esc(opts.ariaName) + ' ' + (i + 1) + '라운드' + (hint ? ' ' + hint : '') + '"><b>' + (i + 1) + 'R</b>' + (hint ? '<small>' + hint + '</small>' : '') + '</button>';
     }
-    html += '<button type="button" class="rbtn rbtn-none" data-action="' + opts.noneAction + '" ' + attrs + dis + ' aria-pressed="false" title="1R~6R 전체 해제">불참</button>';
+    html += '<button type="button" class="rbtn rbtn-none" data-action="' + opts.noneAction + '" ' + attrs + dis + ' aria-pressed="false" title="' + rangeLabel + ' 전체 해제">불참</button>';
     html += '</div>';
     return html;
   }
@@ -2489,21 +2561,24 @@ table.data-table{width:100%;border-collapse:collapse;font-size:13.5px;min-width:
       var ma = memberById(state, a), mb = memberById(state, b);
       return cmpName(ma ? ma.name : '', mb ? mb.name : '');
     });
+    var dHours = normalizeDurationHours(day.durationHours);
+    var dCount = roundCountForDuration(dHours);
+    var dRange = roundRangeLabel(dCount);
     var roundChecked = roundIds.filter(function (mid) { return roundHasAny(dayRoundsOf(state, date, mid)); }).length;
     var dayRoundsHtml;
     if (!roundIds.length) {
-      dayRoundsHtml = '<div class="empty-box">' + (!canRec ? '2027년부터 오늘 출석한 회원의 1R~6R 참석 라운드를 체크할 수 있습니다.' : '출석 체크한 회원이 나타나면 1R~6R 참석 라운드를 체크할 수 있습니다.') + '</div>';
+      dayRoundsHtml = '<div class="empty-box">' + (!canRec ? '2027년부터 오늘 출석한 회원의 ' + dRange + ' 참석 라운드를 체크할 수 있습니다.' : '출석 체크한 회원이 나타나면 ' + dRange + ' 참석 라운드를 체크할 수 있습니다.') + '</div>';
     } else {
       dayRoundsHtml = '<div class="entry-list">' + roundIds.map(function (mid) {
         var mem = memberById(state, mid);
         var rr = dayRoundsOf(state, date, mid);
-        var n = roundCountOf(rr);
-        var stTxt = n === ROUND_COUNT ? '전체 참석' : (n > 0 ? n + '개 라운드 참석' : '미체크');
+        var n = roundCountOf(rr, dCount);
+        var stTxt = n === dCount ? '전체 참석' : (n > 0 ? n + '개 라운드 참석' : '미체크');
         return '<div class="entry-row day-round-row" data-mid="' + esc(mid) + '">' +
           '<div class="entry-head"><div class="entry-main"><b class="entry-name">' + esc(mem.name) + '</b>' +
           (day.checks[mid] && day.checks[mid].left ? '<span class="entry-lv">귀가</span>' : '') +
-          '<span class="entry-status' + (n === ROUND_COUNT ? ' all' : (n ? '' : ' none')) + '">' + stTxt + '</span></div></div>' +
-          buildRoundBarHTML({ rounds: rr, action: 'day-round', allAction: 'day-round-all', noneAction: 'day-round-none', attrs: 'data-mid="' + esc(mid) + '"', ariaName: mem.name, disabled: !canRec }) +
+          '<span class="entry-status' + (n === dCount ? ' all' : (n ? '' : ' none')) + '">' + stTxt + '</span></div></div>' +
+          buildRoundBarHTML({ rounds: rr, roundCount: dCount, action: 'day-round', allAction: 'day-round-all', noneAction: 'day-round-none', attrs: 'data-mid="' + esc(mid) + '"', ariaName: mem.name, disabled: !canRec }) +
           '</div>';
       }).join('') + '</div>';
     }
@@ -2519,9 +2594,10 @@ table.data-table{width:100%;border-collapse:collapse;font-size:13.5px;min-width:
       '<button type="button" class="daily-check-button" data-action="daily-check"' + (!canRec ? ' disabled' : '') + '>' + ic('check', 17) + '출석 체크</button></div>' +
       '<div class="daily-today-list"><h3>' + ic('users', 16) + ' 지금 코트에 있는 사람 <span>' + attendees.length + '명</span></h3>' +
       '<p class="daily-attendance-instruction">이름을 누르고 경기결과를 입력하세요.' + (!canRec && date < SEASON_START ? ' (2027년 1월 1일부터 기록)' : '') + '</p>' + chips + '</div>' +
-      '<section class="daily-rounds" aria-label="오늘의 1R~6R 참석 라운드">' +
-      '<div class="daily-arrival-heading"><h3>' + ic('clock', 18) + ' 오늘 1R~6R 참석 라운드</h3><span>' + roundChecked + '명 체크</span></div>' +
-      '<p class="daily-attendance-instruction">참석할 라운드를 체크하세요. <b>참석</b>은 1R~6R 전체, <b>불참</b>은 전체 해제입니다. 경기 대진 입력은 대회 <b>「대진표」 탭</b>의 「수기 대진 입력」·자동 편성에서 합니다(일일 화면에서는 대진을 입력하지 않습니다).' + (!canRec && date < SEASON_START ? ' (2027년 1월 1일부터 기록)' : '') + '</p>' +
+      '<section class="daily-rounds" aria-label="오늘의 ' + dRange + ' 참석 라운드">' +
+      '<div class="daily-arrival-heading"><h3>' + ic('clock', 18) + ' 오늘 ' + dRange + ' 참석 라운드</h3><span>' + roundChecked + '명 체크</span></div>' +
+      '<div class="day-duration-row"><label class="day-duration-pick"><span>오늘 모임 시간</span><select id="dayDurationSelect" aria-label="오늘 모임 시간 (30분당 1라운드)">' + durationOptionsHtml(dHours) + '</select></label><span class="day-duration-hint">' + fmtDurationHours(dHours) + ' = ' + dCount + '라운드 · 30분 간격</span></div>' +
+      '<p class="daily-attendance-instruction">참석할 라운드를 체크하세요. <b>참석</b>은 ' + dRange + ' 전체, <b>불참</b>은 전체 해제입니다. 경기 대진 입력은 대회 <b>「대진표」 탭</b>의 「수기 대진 입력」·자동 편성에서 합니다(일일 화면에서는 대진을 입력하지 않습니다).' + (!canRec && date < SEASON_START ? ' (2027년 1월 1일부터 기록)' : '') + '</p>' +
       dayRoundsHtml + '</section>' +
       '<section class="daily-arrival" aria-label="오늘 출석 예고">' +
       '<div class="daily-arrival-heading"><h3>' + ic('clock', 18) + ' 몇 시에 만날까?</h3><span>' + arrivalTotal + '명 예고</span></div>' +
@@ -2579,15 +2655,16 @@ table.data-table{width:100%;border-collapse:collapse;font-size:13.5px;min-width:
   /* =====================================================================
      렌더링 — 대회 영역
      ===================================================================== */
-  /* 대회 참가 명단 — 각 참가자의 1R~6R 참석 라운드 + (운영자) 성별·등급 빠른 수정·삭제 */
+  /* 대회 참가 명단 — 각 참가자의 참석 라운드(모임 시간에 따른 1R~{N}R) + (운영자) 성별·등급 빠른 수정·삭제 */
   function buildEntryListHTML(t) {
     if (!t.applicants.length) return '<p class="apply-note">아직 참가자가 없습니다. 첫 참가자가 되어 보세요.</p>';
     var manage = canManage();
+    var rc = tournamentRoundCount(t);
     var hints = roundTimeLabels(t);
     return '<div class="entry-list">' + t.applicants.map(function (a) {
       var rounds = normalizeRounds(a.rounds);
-      var n = roundCountOf(rounds);
-      var stTxt = n === ROUND_COUNT ? '전체 참석' : (n > 0 ? n + '개 라운드 참석' : '미체크');
+      var n = roundCountOf(rounds, rc);
+      var stTxt = n === rc ? '전체 참석' : (n > 0 ? n + '개 라운드 참석' : '미체크');
       var ops = '';
       if (manage) {
         var gOpts = '<option value="">성별 —</option>' + GENDERS.map(function (g) { return '<option value="' + g + '"' + (a.gender === g ? ' selected' : '') + '>' + g + '</option>'; }).join('');
@@ -2600,8 +2677,8 @@ table.data-table{width:100%;border-collapse:collapse;font-size:13.5px;min-width:
         '<div class="entry-head"><div class="entry-main"><b class="entry-name">' + esc(a.name) + '</b>' +
         '<span class="entry-lv">' + esc(levelLabel(a.level) || '등급 —') + '</span>' +
         (a.memberId ? '' : '<span class="entry-guest">게스트</span>') +
-        '<span class="entry-status' + (n === ROUND_COUNT ? ' all' : (n ? '' : ' none')) + '">' + stTxt + '</span></div>' + ops + '</div>' +
-        buildRoundBarHTML({ rounds: rounds, action: 'entry-round', allAction: 'entry-round-all', noneAction: 'entry-round-none', attrs: 'data-aid="' + esc(a.id) + '"', ariaName: a.name, hints: hints }) +
+        '<span class="entry-status' + (n === rc ? ' all' : (n ? '' : ' none')) + '">' + stTxt + '</span></div>' + ops + '</div>' +
+        buildRoundBarHTML({ rounds: rounds, roundCount: rc, action: 'entry-round', allAction: 'entry-round-all', noneAction: 'entry-round-none', attrs: 'data-aid="' + esc(a.id) + '"', ariaName: a.name, hints: hints }) +
         '</div>';
     }).join('') + '</div>';
   }
@@ -2661,7 +2738,7 @@ table.data-table{width:100%;border-collapse:collapse;font-size:13.5px;min-width:
     var levelOpts = levelOptionList('', '', '선택');
 
     var chips = t.applicants.length
-      ? '<p class="apply-note">각 참가자 줄의 <b>1R~6R</b> 버튼으로 참석 시간을 체크하세요. <b>참석</b>은 전체, <b>불참</b>은 전체 해제입니다.</p>'
+      ? '<p class="apply-note">각 참가자 줄의 <b>' + roundRangeLabel(tournamentRoundCount(t)) + '</b> 버튼으로 참석 시간을 체크하세요(30분당 1라운드 · 모임 시간에 따라 라운드 수 자동). <b>참석</b>은 전체, <b>불참</b>은 전체 해제입니다.</p>'
       : '';
 
     var recent = loadRecentCodes().filter(function (c) { return c.tid === t.id; });
@@ -2705,7 +2782,7 @@ table.data-table{width:100%;border-collapse:collapse;font-size:13.5px;min-width:
     var items = pub.length ? pub.map(function (x) {
       return '<button type="button" class="notice-item' + (x.id === t.id ? ' selected' : '') + '" data-action="select-tournament" data-tid="' + esc(x.id) + '">' +
         '<span><strong>' + esc(x.title) + (x.sample ? ' <span class="status-chip gold">예시·초안</span>' : '') + ' · KDK · 등급별 대진 · 밸런스 섞기</strong>' +
-        '<div class="notice-sub">' + fmtDotDate(x.date) + ' · ' + esc(x.time) + ' · ' + x.courts.length + '면</div></span>' +
+        '<div class="notice-sub">' + fmtDotDate(x.date) + ' · ' + esc(x.time) + '~' + endTimeLabel(x.time, x.durationHours) + ' · ' + esc(durationLabel(x.durationHours)) + ' · ' + x.courts.length + '면</div></span>' +
         '<span class="status-chip ' + (x.done ? 'closed' : 'open') + '">' + (x.done ? '종료' : '게시 완료') + '</span></button>';
     }).join('') : '<div class="empty-box" style="margin-top:8px">게시된 대회 공지가 없습니다.</div>';
     return '<section class="panel" aria-label="전체 대회 공지"><div class="section-title-row"><h2>' + ic('megaphone', 18) + ' 대회 공지 ' + pub.length + '개</h2></div>' + items + '</section>';
@@ -2748,7 +2825,7 @@ table.data-table{width:100%;border-collapse:collapse;font-size:13.5px;min-width:
       '<section class="dark-card"><h2>' + ic('trophy', 18) + ' 대회 정보</h2>' +
       '<div class="info-row"><div class="k">경기 방식</div><div class="v">KDK · 등급별 대진 · 밸런스 섞기</div></div>' +
       '<div class="info-row"><div class="k">대회일</div><div class="v">' + fmtDotDate(t.date) + '</div></div>' +
-      '<div class="info-row"><div class="k">경기 시간</div><div class="v">' + esc(t.time) + ' 시작 · ' + esc(t.gameFormat) + '</div></div>' +
+      '<div class="info-row"><div class="k">경기 시간</div><div class="v">' + esc(t.time) + ' ~ ' + esc(endTimeLabel(t.time, t.durationHours)) + ' · ' + esc(durationLabel(t.durationHours)) + ' · 30분당 1라운드</div></div>' +
       '<div class="info-row"><div class="k">사용 코트</div><div class="v">' + esc(courtText) + '</div></div>' +
       '<div class="info-row"><div class="k">장소</div><div class="v">' + esc(t.venue || '장소 미정') + '</div></div>' +
       '<div class="dark-foot">순위 승수 · 득실차 · 연장자</div></section>' +
@@ -2789,19 +2866,21 @@ table.data-table{width:100%;border-collapse:collapse;font-size:13.5px;min-width:
 
   /* 자동 대진 편성 대상 — 전체 참가자 또는 nR 참석 체크된 참가자만 */
   function buildDrawRoundTargetHTML(t) {
-    var cur = toInt(ui.drawRound, 0, ROUND_COUNT) || 0;
+    var rc = tournamentRoundCount(t);
+    var rangeLabel = roundRangeLabel(rc);
+    var cur = toInt(ui.drawRound, 0, rc) || 0;
     var hints = roundTimeLabels(t);
     var html = '<div class="draw-round-box"><div class="draw-round-head"><strong>' + ic('users', 14) + ' 편성 대상 참가자</strong>' +
-      '<span class="muted">전체 또는 라운드 참석자만으로 자동 대진 편성</span></div>' +
+      '<span class="muted">' + rangeLabel + ' · 전체 또는 라운드 참석자만으로 자동 대진 편성 (30분당 1라운드)</span></div>' +
       '<div class="draw-round-grid" role="radiogroup" aria-label="편성 대상">';
     html += '<button type="button" class="rtarget-btn' + (cur === 0 ? ' active' : '') + '" data-action="draw-round" data-round="0" role="radio" aria-checked="' + (cur === 0 ? 'true' : 'false') + '">전체<b>' + t.applicants.length + '명</b></button>';
-    for (var i = 0; i < ROUND_COUNT; i++) {
+    for (var i = 0; i < rc; i++) {
       var n = roundAttendingCount(t, i + 1);
       html += '<button type="button" class="rtarget-btn' + (cur === i + 1 ? ' active' : '') + '" data-action="draw-round" data-round="' + (i + 1) + '" role="radio" aria-checked="' + (cur === i + 1 ? 'true' : 'false') + '" aria-label="' + (i + 1) + 'R 참석자만' + (hints ? ' ' + hints[i] : '') + '">' + (i + 1) + 'R<b>' + n + '명</b>' + (hints ? '<small>' + hints[i] + '</small>' : '') + '</button>';
     }
     html += '</div>';
-    if (cur > 0) html += '<p class="draw-round-note">' + cur + 'R 참석 체크된 참가자 ' + roundAttendingCount(t, cur) + '명만 편성합니다. 참석 체크는 위 「참가 명단」의 1R~6R 버튼에서 할 수 있습니다.</p>';
-    else html += '<p class="draw-round-note">전체 참가자 ' + t.applicants.length + '명 기준으로 편성합니다. 라운드 참석자만 편성하려면 1R~6R 중 하나를 고르세요.</p>';
+    if (cur > 0) html += '<p class="draw-round-note">' + cur + 'R 참석 체크된 참가자 ' + roundAttendingCount(t, cur) + '명만 편성합니다. 참석 체크는 위 「참가 명단」의 ' + rangeLabel + ' 버튼에서 할 수 있습니다.</p>';
+    else html += '<p class="draw-round-note">전체 참가자 ' + t.applicants.length + '명 기준으로 편성합니다. 라운드 참석자만 편성하려면 ' + rangeLabel + ' 중 하나를 고르세요.</p>';
     html += '</div>';
     return html;
   }
@@ -2816,7 +2895,7 @@ table.data-table{width:100%;border-collapse:collapse;font-size:13.5px;min-width:
     }).join('');
     var info = drawModeInfo(cur);
     var hasDraw = !!t.draw;
-    var targetCount = (toInt(ui.drawRound, 0, ROUND_COUNT) || 0) > 0 ? roundAttendingCount(t, ui.drawRound) : t.applicants.length;
+    var targetCount = (toInt(ui.drawRound, 0, tournamentRoundCount(t)) || 0) > 0 ? roundAttendingCount(t, ui.drawRound) : t.applicants.length;
     var manualCard = manage ? '<button type="button" class="draw-mode-btn draw-manual-btn" data-action="manual-jump">' +
       '<strong>' + ic('list', 15) + ' 수기 대진 입력</strong>' +
       '<span>대진 방식을 고르지 않고 경기를 직접 추가·편집 — 누르면 입력창으로 이동</span></button>' : '';
@@ -2857,11 +2936,12 @@ table.data-table{width:100%;border-collapse:collapse;font-size:13.5px;min-width:
     return (t.draw && t.draw.groups.length) ? '0' : 'new';
   }
   function effectiveManualRound(t) {
-    var cur = toInt(ui.manual.round, 1, ROUND_COUNT);
+    var rc = tournamentRoundCount(t);
+    var cur = toInt(ui.manual.round, 1, rc);
     if (cur) return cur;
     if (ui.manual.editId) {
       var em = findMatchInDraw(t.draw, ui.manual.editId);
-      if (em) return Math.max(1, Math.min(Number(em.round) || 1, 9));
+      if (em) return Math.max(1, Math.min(Number(em.round) || 1, MAX_ROUND_COUNT));
     }
     return 1;
   }
@@ -2887,7 +2967,7 @@ table.data-table{width:100%;border-collapse:collapse;font-size:13.5px;min-width:
   function manualPoolState(t) {
     var all = manualPoolApplicants(t);
     var roundNo = effectiveManualRound(t);
-    var idx = Math.min(roundNo, ROUND_COUNT) - 1;
+    var idx = Math.min(roundNo, MAX_ROUND_COUNT) - 1;
     var q = String(ui.manual.search || '').trim().toLowerCase();
     var attending = all.filter(function (a) { return !!(a.rounds && a.rounds[idx]); });
     // 해당 라운드에 참석 체크된 참가자가 아무도 없으면 필터를 켜 두어도 전체 참가자를 보여 준다
@@ -2969,6 +3049,7 @@ table.data-table{width:100%;border-collapse:collapse;font-size:13.5px;min-width:
     var groupVal = effectiveManualGroup(t);
     var roundVal = effectiveManualRound(t);
     var courtVal = effectiveManualCourt(t);
+    var rc = tournamentRoundCount(t);
     var hints = roundTimeLabels(t);
     var m = ui.manual;
 
@@ -2978,10 +3059,10 @@ table.data-table{width:100%;border-collapse:collapse;font-size:13.5px;min-width:
     });
     if (!editing) groupOpts += '<option value="new"' + (groupVal === 'new' ? ' selected' : '') + '>＋ 새 조 만들기</option>';
 
-    var maxRound = Math.max(ROUND_COUNT, roundVal);
+    var maxRound = Math.max(rc, roundVal);
     var roundOpts = '';
     for (var r = 1; r <= maxRound; r++) {
-      roundOpts += '<option value="' + r + '"' + (roundVal === r ? ' selected' : '') + '>' + r + 'R' + (hints && r <= ROUND_COUNT ? ' (' + hints[r - 1] + ')' : '') + '</option>';
+      roundOpts += '<option value="' + r + '"' + (roundVal === r ? ' selected' : '') + '>' + r + 'R' + (hints && r <= rc ? ' (' + hints[r - 1] + ')' : '') + '</option>';
     }
     var courts = (t.courts && t.courts.length) ? t.courts : [1];
     var courtOpts = courts.map(function (c) {
@@ -2993,7 +3074,7 @@ table.data-table{width:100%;border-collapse:collapse;font-size:13.5px;min-width:
       '<p class="muted">조·라운드·코트를 고르고 A팀 2명 / B팀 2명을 선택해 경기를 직접 입력합니다. 입력한 경기는 자동 대진과 같은 대진표에 들어가 점수·조별 순위·연간 기록에 반영됩니다.</p></div>' +
       '<div class="mform-grid">' +
       '<label class="mfield"><span>조 선택</span><select id="manualGroup"' + (editing ? ' disabled' : '') + '>' + groupOpts + '</select></label>' +
-      '<label class="mfield"><span>라운드</span><select id="manualRound">' + roundOpts + '</select></label>' +
+      '<label class="mfield"><span>라운드 (' + roundRangeLabel(rc) + ' · 30분 간격)</span><select id="manualRound">' + roundOpts + '</select></label>' +
       '<label class="mfield"><span>코트</span><select id="manualCourt">' + courtOpts + '</select></label>' +
       (groupVal === 'new' && !editing ? '<label class="mfield"><span>새 조 이름 (비우면 자동)</span><input id="manualNewGroup" type="text" maxlength="24" placeholder="예: ' + esc(nextGroupName(t)) + '" value="' + esc(m.newGroupName || '') + '"></label>' : '') +
       '</div>' +
@@ -3179,13 +3260,14 @@ table.data-table{width:100%;border-collapse:collapse;font-size:13.5px;min-width:
     var courts = edit ? edit.courts : [1, 2, 3, 4];
     var dateVal = edit ? edit.date : '2027-01-10';
     var timeVal = edit ? edit.time : '19:00';
+    var durHours = normalizeDurationHours(edit ? edit.durationHours : DEFAULT_DURATION_HOURS);
 
     var tRows = list.map(function (t) {
       return '<div class="tournament-admin-row"><div class="t-info"><strong>' + esc(t.title) + '</strong>' +
         ' <span class="status-chip ' + (t.public ? 'open' : 'closed') + '">' + (t.public ? '공개' : '비공개') + '</span>' +
         (t.done ? ' <span class="status-chip closed">완료</span>' : '') +
         (t.sample ? ' <span class="status-chip gold">예시·초안</span>' : '') +
-        '<div class="t-sub">' + fmtDotDate(t.date) + ' ' + esc(t.time) + ' · ' + (t.type === 'regular' ? '정규 ' + t.quarter + '분기' : '이벤트') + ' · 신청 ' + t.applicants.length + '/' + t.capacity + '명' + (t.draw ? ' · 대진 확정' : '') + '</div></div>' +
+        '<div class="t-sub">' + fmtDotDate(t.date) + ' ' + esc(t.time) + '~' + endTimeLabel(t.time, t.durationHours) + ' · ' + esc(durationLabel(t.durationHours)) + ' · ' + (t.type === 'regular' ? '정규 ' + t.quarter + '분기' : '이벤트') + ' · 신청 ' + t.applicants.length + '/' + t.capacity + '명' + (t.draw ? ' · 대진 확정' : '') + '</div></div>' +
         '<div class="btn-row"><button type="button" class="btn btn-sm" data-action="admin-edit-tournament" data-tid="' + esc(t.id) + '">수정</button>' +
         '<button type="button" class="btn btn-sm" data-action="admin-toggle-public" data-tid="' + esc(t.id) + '">' + (t.public ? '비공개로' : '공개로') + '</button>' +
         '<button type="button" class="btn btn-sm" data-action="admin-toggle-done" data-tid="' + esc(t.id) + '">' + (t.done ? '완료 해제' : '대회 완료') + '</button>' +
@@ -3227,7 +3309,9 @@ table.data-table{width:100%;border-collapse:collapse;font-size:13.5px;min-width:
       '<label id="atQuarterWrap"' + (type === 'regular' ? '' : ' hidden') + '>정규 분기<select id="atQuarter">' + [1, 2, 3, 4].map(function (q) { return '<option value="' + q + '"' + (Number(quarter) === q ? ' selected' : '') + '>' + q + '분기</option>'; }).join('') + '</select></label>' +
       '<label>대회 날짜<input id="atDate" type="date" value="' + esc(dateVal) + '"></label>' +
       '<label>시작 시간<input id="atTime" type="time" value="' + esc(timeVal) + '"></label>' +
+      '<label>모임 시간 (30분당 1라운드)<select id="atDuration">' + durationOptionsHtml(durHours) + '</select></label>' +
       '<label>정원 (4~60명)<input id="atCapacity" type="number" min="4" max="60" value="' + (edit ? edit.capacity : 32) + '"></label>' +
+      '<div class="span2 duration-hint" id="atDurationHint">' + esc(durationHintText(timeVal, durHours)) + '</div>' +
       '<label class="span2">장소<input id="atVenue" type="text" maxlength="80" value="' + esc(edit ? edit.venue : '김포 TeRaS 홈코트 (예시 장소)') + '"></label>' +
       '<label>사용 코트<div class="court-checks">' + courtChecks + '</div></label>' +
       '<label class="span4">대회 공지<textarea id="atNotice" maxlength="400" placeholder="참가 안내 문구를 입력하세요">' + esc(edit ? edit.notice : '') + '</textarea></label>' +
@@ -3341,17 +3425,17 @@ table.data-table{width:100%;border-collapse:collapse;font-size:13.5px;min-width:
     var member = [
       ['1', '오늘의 테니스', '2027년 1월 1일부터 메인화면에서 본인 이름을 검색하여 출석 체크를 누르세요. 그전에는 시범모드에서 연습할 수 있습니다. 코트 도착 시 출석 체크를 누르면 현재 코트에 있는 사람에 표시됩니다. 하루에 한 번 출석이 집계되고 현재 코트 출석 현황에는 회원 이름만 표시됩니다. 코트 출석 현황에서 본인 이름을 누르면 2027년 누적 출석·승·패·무·승점·승률을 확인하고 당일 승·패·무와 상대·파트너, 점수를 입력할 수 있습니다. 경기 결과 저장을 누르면 누적 성적과 TOP 10이 자동 갱신됩니다. 귀가할 때 집에 가요를 누르면 결과를 저장하고 현재 코트 목록에서 제외됩니다. 승점은 승 3점, 무 1점, 패 0점으로 합산하며 승률은 승 ÷ (승+패+무) × 100입니다. 몇 시에 만날까?에서 오전·오후·저녁 중 방문 예정 시간대를 누르고 회원명부에서 본인 이름을 선택한 뒤 예고 등록·변경을 누르세요. 회원당 하루 한 건만 집계되고 시간대별 회원 이름과 인원수가 표시됩니다. 오전은 12시, 오후는 18시에 마감됩니다. 다른 시간대로 등록하면 변경되며 예고 취소를 누르면 취소됩니다. TOP 10 오른쪽 전체 현황 버튼에서 기록이 없는 회원까지 확인하고 이름으로 검색할 수 있습니다.'],
       ['2', '대회 선택과 공지 확인', '메인페이지의 대회 선택에서 진행할 분기 또는 이벤트 대회를 선택합니다. 운영자가 공개(게시)한 대회만 표시됩니다. 날짜, 경기 방식(KDK · 등급별 대진 · 밸런스 섞기), 장소를 확인하고 대회 공지 카드를 눌러 해당 대회로 이동하세요.'],
-      ['3', '이벤트 참가신청 · 참석 시간 체크', 'TeRaS 회원은 “TeRaS 기존 회원입니다”를 체크하고 명단에서 본인을 고른 뒤 성별·등급을 골라 참가 신청 완료를 누릅니다. 비회원은 체크를 해제하고 이름·성별·등급을 입력합니다. 등급은 남성 금배·은배·동배 / 여성 국화·개나리로 나뉘며 성별을 바꾸면 등급 선택지가 바뀝니다. 정원은 선착순으로 차며, 신청하면 6자리 신청 확인 코드가 발급됩니다. 다른 기기에서 취소하려면 “다른 기기에서 신청 취소”를 열고 확인 코드를 입력하세요. 참가 명단의 각 참가자 줄에 있는 1R~6R 버튼으로 참석할 라운드를 체크하세요 — 참석은 1R~6R 전체, 불참은 전체 해제입니다. 대진이 확정되면 운영자에게 취소를 요청합니다.'],
+      ['3', '이벤트 참가신청 · 참석 시간 체크', 'TeRaS 회원은 “TeRaS 기존 회원입니다”를 체크하고 명단에서 본인을 고른 뒤 성별·등급을 골라 참가 신청 완료를 누릅니다. 비회원은 체크를 해제하고 이름·성별·등급을 입력합니다. 등급은 남성 금배·은배·동배 / 여성 국화·개나리로 나뉘며 성별을 바꾸면 등급 선택지가 바뀝니다. 정원은 선착순으로 차며, 신청하면 6자리 신청 확인 코드가 발급됩니다. 다른 기기에서 취소하려면 “다른 기기에서 신청 취소”를 열고 확인 코드를 입력하세요. 참가 명단의 각 참가자 줄에 있는 라운드 버튼으로 참석할 라운드를 체크하세요 — 모임 시간에 따라 30분당 1라운드로 라운드 수가 정해집니다(3시간이면 1R~6R, 4시간이면 1R~8R). 참석은 전체, 불참은 전체 해제입니다. 대진이 확정되면 운영자에게 취소를 요청합니다.'],
       ['4', '대진표와 경기 결과', '운영자가 KDK · 등급별 대진 · 밸런스 섞기 중 하나로 대진을 편성하거나(라운드 참석자만 대상으로 편성할 수도 있음) 수기 대진을 직접 입력하면 조별 대진이 공개됩니다. 경기 카드에 양 팀 점수를 입력하고 결과 저장을 누르면 조별 순위와 연간 기록에 반영됩니다. 점수는 0~99 정수로 입력하며 동점은 입력할 수 없습니다.'],
       ['5', '조별 순위', '조별 순위는 승수 → 득실차 → 연장자(출생연도, 미입력은 마지막) → 신청순으로 자동 정렬됩니다. 승수와 득실차가 같으면 공동 순위로 표시됩니다.'],
       ['6', '연간 기록', '2027년 일일 출석과 출석 예고, 대회 참가·승리 포인트가 누적됩니다. 정규대회는 참가 5점·승리당 3점, 이벤트 대회는 최종 참석 1점·승리당 0.3점입니다. 게스트와 비회원은 연간 순위에서 제외됩니다.']
     ];
     var admin = [
       ['1', '운영자 로그인', '상단의 운영자 버튼 또는 대회 메뉴의 운영자 탭에서 PIN을 입력하면 운영자 모드가 열립니다. 기본 PIN은 README에 안내되어 있습니다. 일반 화면으로 이동하거나 새로고침하면 다시 인증해야 합니다. 시범모드에서는 PIN 없이 운영자 기능을 체험할 수 있습니다.'],
-      ['2', '대회 추가·수정·삭제 · 운영자 참가자 입력', '운영자 탭의 대회 관리에서 제목·구분(정규/이벤트)·날짜·시간·정원·장소·사용 코트·공지문을 입력해 대회를 추가합니다. 목록에서 수정, 공개/비공개, 대회 완료, 삭제를 할 수 있습니다. 기본으로 들어 있는 정규 분기대회 4개와 신년 이벤트 대회는 예시(초안)이므로 실제 일정으로 수정하세요. 대회 화면의 참가 명단 아래 “운영자 참가자 직접 추가”에서 클럽 회원 명단(검색·체크박스 다중 선택)이나 게스트(이름·성별·등급·출생연도)를 바로 등록할 수 있고, 각 참가자 줄에서 성별·등급을 바꾸거나 삭제할 수 있습니다. 참가자 줄의 1R~6R 버튼으로 참석 라운드를 체크하세요.'],
+      ['2', '대회 추가·수정·삭제 · 운영자 참가자 입력', '운영자 탭의 대회 관리에서 제목·구분(정규/이벤트)·날짜·시간·모임 시간·정원·장소·사용 코트·공지문을 입력해 대회를 추가합니다. 모임 시간은 30분당 1라운드로 계산되어(1시간=2R, 3시간=6R, 4시간=8R … 5시간=10R) 시작·종료 시각과 라운드 수가 자동으로 정해집니다. 목록에서 수정, 공개/비공개, 대회 완료, 삭제를 할 수 있습니다. 기본으로 들어 있는 정규 분기대회 4개와 신년 이벤트 대회는 예시(초안)이므로 실제 일정으로 수정하세요. 대회 화면의 참가 명단 아래 “운영자 참가자 직접 추가”에서 클럽 회원 명단(검색·체크박스 다중 선택)이나 게스트(이름·성별·등급·출생연도)를 바로 등록할 수 있고, 각 참가자 줄에서 성별·등급을 바꾸거나 삭제할 수 있습니다. 참가자 줄의 라운드 버튼(모임 시간에 따라 1R~{N}R)으로 참석 라운드를 체크하세요.'],
       ['3', '출석 예고 마감', '출석 예고 마감 토글에서 오전·오후·저녁 시간대를 수동으로 마감하거나 해제할 수 있습니다. 오전은 12:00, 오후는 18:00에 자동으로 마감됩니다.'],
       ['4', '회원 관리', 'TeRaS 회원 51명이 기본 등록되어 있습니다. 회원 이름·성별·등급·출생연도를 바꾸거나 회원을 추가·삭제하세요. 등급은 남성 금배·은배·동배 / 여성 국화·개나리이며, 성별을 바꿔 맞지 않는 등급이 되면 그 등급은 비워지고 다시 선택하도록 안내합니다. 예전에 A/B/C로 저장된 값(금배/은배/동배)은 그대로 유지·표시됩니다. 성별과 등급은 대진 편성(KDK · 등급별 · 밸런스)에 사용됩니다. 대진이 확정된 대회에 포함된 회원은 삭제할 수 없습니다.'],
-      ['5', '대진 자동 편성 (KDK · 등급별 · 밸런스) · 수기 대진 · 경기 편집', '대진표 탭에서 KDK · 등급별 대진 · 밸런스 섞기 중 하나를 고르고 선택한 방식으로 자동 편성(대진이 있으면 다시 편성)을 누릅니다. 편성 대상 참가자에서 전체 또는 1R~6R 참석자만을 고를 수 있습니다. KDK는 조당 5~7명을 우선하되 필요하면 4명으로 편성하고, 여성 4명 이상이면 여성 전용조(국화·개나리)를 우선 편성하며 비슷한 등급끼리 조를 나눕니다. 등급별 대진은 금배·은배·동배·국화·개나리 등급별로 조를 나누고 8명 이상이면 금배-1조·금배-2조로 나누며 4명 미만 등급은 인접 등급과 통합조(금배·은배 통합조, 국화·개나리 여성조 등)로 묶습니다. 밸런스 섞기는 등급을 스네이크(지그재그)로 골고루 섞고 금배 3·국화 2.5·은배 2·동배 1·개나리 1 점수로 양 팀 합이 비슷하도록 팀을 배정합니다. 모든 방식 공통으로 개인당 정확히 4경기가 되도록 경기를 배정하며, 다시 편성을 누르면 기존 대진과 점수가 지워집니다. 대진표 탭 맨 위의 「수기 대진 입력」 바로가기 카드나 대진 편성 방식 상자의 「수기 대진 입력」 카드를 누르면 입력창으로 이동합니다. 조(기존 조 또는 새 조)·라운드(1R~6R)·코트·선수 4슬롯(A1·A2·B1·B2)·스코어(선택)를 골라 경기를 직접 추가합니다. 선수 목록은 이름 검색과 nR 참석자만 보기를 지원하며, 아무도 그 라운드를 체크하지 않았으면 전체 참가자를 자동으로 보여 줍니다. 운영자 로그인 전에는 대진표 탭 맨 위에 안내와 운영자 로그인 버튼이 보입니다. 모든 경기 카드의 편집·삭제 버튼으로 선수 교체·라운드/코트 변경·경기 삭제가 가능합니다.'],
+      ['5', '대진 자동 편성 (KDK · 등급별 · 밸런스) · 수기 대진 · 경기 편집', '대진표 탭에서 KDK · 등급별 대진 · 밸런스 섞기 중 하나를 고르고 선택한 방식으로 자동 편성(대진이 있으면 다시 편성)을 누릅니다. 편성 대상 참가자에서 전체 또는 라운드(1R~{N}R, 모임 시간에 따라 30분당 1라운드) 참석자만을 고를 수 있습니다. KDK는 조당 5~7명을 우선하되 필요하면 4명으로 편성하고, 여성 4명 이상이면 여성 전용조(국화·개나리)를 우선 편성하며 비슷한 등급끼리 조를 나눕니다. 등급별 대진은 금배·은배·동배·국화·개나리 등급별로 조를 나누고 8명 이상이면 금배-1조·금배-2조로 나누며 4명 미만 등급은 인접 등급과 통합조(금배·은배 통합조, 국화·개나리 여성조 등)로 묶습니다. 밸런스 섞기는 등급을 스네이크(지그재그)로 골고루 섞고 금배 3·국화 2.5·은배 2·동배 1·개나리 1 점수로 양 팀 합이 비슷하도록 팀을 배정합니다. 모든 방식 공통으로 개인당 정확히 4경기가 되도록 경기를 배정하며, 다시 편성을 누르면 기존 대진과 점수가 지워집니다. 대진표 탭 맨 위의 「수기 대진 입력」 바로가기 카드나 대진 편성 방식 상자의 「수기 대진 입력」 카드를 누르면 입력창으로 이동합니다. 조(기존 조 또는 새 조)·라운드(1R~{N}R, 30분 간격)·코트·선수 4슬롯(A1·A2·B1·B2)·스코어(선택)를 골라 경기를 직접 추가합니다. 선수 목록은 이름 검색과 nR 참석자만 보기를 지원하며, 아무도 그 라운드를 체크하지 않았으면 전체 참가자를 자동으로 보여 줍니다. 운영자 로그인 전에는 대진표 탭 맨 위에 안내와 운영자 로그인 버튼이 보입니다. 모든 경기 카드의 편집·삭제 버튼으로 선수 교체·라운드/코트 변경·경기 삭제가 가능합니다.'],
       ['6', '경기 결과와 순위', '각 경기 카드에 점수를 입력하면 조별 순위가 승수 → 득실차 → 연장자 순으로 자동 계산됩니다. 조별 순위와 연간 기록 탭에서 결과를 확인하세요.'],
       ['7', '백업과 초기화', 'JSON 내보내기로 전체 데이터를 파일로 백업하고, JSON 불러오기로 복원합니다. 전체 초기화는 모든 기록을 지우고 회원 51명과 예시 대회의 기본 상태로 되돌립니다.']
     ];
@@ -3608,7 +3692,7 @@ table.data-table{width:100%;border-collapse:collapse;font-size:13.5px;min-width:
     if (!canManage()) { toast('운영자만 대진을 편성할 수 있습니다.', 'warn'); return; }
     var mode = normalizeDrawMode(ui.drawMode);
     var label = drawModeLabel(mode);
-    var roundNo = toInt(ui.drawRound, 0, ROUND_COUNT) || 0;
+    var roundNo = toInt(ui.drawRound, 0, tournamentRoundCount(t)) || 0;
     var targetTxt = roundNo ? roundNo + 'R 참석자만' : '전체 참가자';
     if (t.draw && regenerate && !window.confirm('기존 대진과 입력한 경기 결과를 지우고 「' + label + '」 방식 · ' + targetTxt + '(으)로 다시 편성할까요?')) return;
     var res = generateDraw(state, t.id, { replace: !!regenerate, mode: mode, round: roundNo || undefined });
@@ -3639,7 +3723,7 @@ table.data-table{width:100%;border-collapse:collapse;font-size:13.5px;min-width:
   function doSelectDrawRound(v) {
     var t = currentTournament(state);
     if (!t) return;
-    ui.drawRound = toInt(v, 0, ROUND_COUNT) || 0;
+    ui.drawRound = toInt(v, 0, tournamentRoundCount(t)) || 0;
     ui.drawModeTid = t.id;
     renderTabContent(state, t);
   }
@@ -3833,7 +3917,7 @@ table.data-table{width:100%;border-collapse:collapse;font-size:13.5px;min-width:
     ui.manual.search = ''; ui.manual.newGroupName = '';
     if (groupVal === 'new' && !wasEdit) ui.manual.group = String(res.match.group);
     else if (groupVal !== 'new') ui.manual.group = String(res.match.group);
-    ui.manual.round = res.match.round <= ROUND_COUNT ? res.match.round : 1;
+    ui.manual.round = res.match.round <= tournamentRoundCount(t) ? res.match.round : 1;
     ui.manual.court = res.match.court;
     save(); renderTournament();
     toast(wasEdit ? '경기를 수정했습니다.' : '수기 경기를 추가했습니다. (' + res.match.round + 'R · ' + res.match.court + '번 코트)');
@@ -3852,7 +3936,7 @@ table.data-table{width:100%;border-collapse:collapse;font-size:13.5px;min-width:
     var mm = ui.manual;
     mm.editId = matchId;
     mm.group = String(m.group);
-    mm.round = Math.max(1, Math.min(Number(m.round) || 1, 9));
+    mm.round = Math.max(1, Math.min(Number(m.round) || 1, MAX_ROUND_COUNT));
     mm.court = m.court || (t.courts && t.courts[0]) || 1;
     mm.slots = [m.teamA[0], m.teamA[1], m.teamB[0], m.teamB[1]];
     mm.scoreA = (m.scoreA == null ? '' : String(m.scoreA));
@@ -3902,11 +3986,19 @@ table.data-table{width:100%;border-collapse:collapse;font-size:13.5px;min-width:
     if (!sel || !wrap) return;
     wrap.hidden = sel.value !== 'regular';
   }
+  function updateTournamentDurationHint() {
+    var hEl = document.getElementById('atDurationHint');
+    if (!hEl) return;
+    var timeVal = readVal('atTime') || '19:00';
+    var durH = normalizeDurationHours(readVal('atDuration'));
+    hEl.textContent = durationHintText(timeVal, durH);
+  }
   function doSaveTournament() {
     var title = (readVal('atTitle') || '').trim();
     var type = readVal('atType') === 'regular' ? 'regular' : 'event';
     var date = readVal('atDate');
     var time = readVal('atTime') || '19:00';
+    var durH = normalizeDurationHours(readVal('atDuration'));
     var capacity = toInt(readVal('atCapacity'), 4, 60);
     var venue = (readVal('atVenue') || '').trim().slice(0, 80);
     var notice = (readVal('atNotice') || '').trim().slice(0, 400);
@@ -3928,22 +4020,22 @@ table.data-table{width:100%;border-collapse:collapse;font-size:13.5px;min-width:
     if (t) {
       if (t.applicants.length > capacity) { toast('현재 신청 인원(' + t.applicants.length + '명)보다 정원을 적게 설정할 수 없습니다.', 'warn'); return; }
       t.title = title; t.type = type; t.quarter = type === 'regular' ? quarter : null;
-      t.date = date; t.time = time; t.capacity = capacity; t.venue = venue; t.notice = notice;
+      t.date = date; t.time = time; t.durationHours = durH; t.capacity = capacity; t.venue = venue; t.notice = notice;
       t.courts = courts; t.public = pub; t.done = done; t.sample = sample;
       ui.tid = t.id;
-      save(); renderTournament(); toast('대회 정보를 수정했습니다.');
+      save(); renderTournament(); toast('대회 정보를 수정했습니다. (' + durationLabel(durH) + ' · 30분당 1라운드)');
     } else {
       var nt = {
         id: 't-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5),
         type: type, quarter: type === 'regular' ? quarter : null,
-        title: title, date: date, time: time, gameFormat: '30분 + 휴식 5분',
+        title: title, date: date, time: time, durationHours: durH, gameFormat: '30분 + 휴식 5분',
         courts: courts, venue: venue, capacity: capacity,
         public: pub, done: done, sample: sample, notice: notice,
         applicants: [], draw: null, createdAt: new Date().toISOString()
       };
       state.tournaments.push(nt);
       ui.tid = nt.id; ui.adminEditId = null;
-      save(); renderTournament(); toast('새 대회를 추가했습니다.');
+      save(); renderTournament(); toast('새 대회를 추가했습니다. (' + durationLabel(durH) + ' · 30분당 1라운드)');
     }
   }
   function doDeleteTournament(tid) {
@@ -4273,7 +4365,14 @@ table.data-table{width:100%;border-collapse:collapse;font-size:13.5px;min-width:
         ui.manual.slots = [null, null, null, null];
         renderManualSection();
       }
-      else if (t.id === 'manualRound') { ui.manual.round = toInt(t.value, 1, ROUND_COUNT) || 1; renderManualSection(); }
+      else if (t.id === 'manualRound') { ui.manual.round = toInt(t.value, 1, MAX_ROUND_COUNT) || 1; renderManualSection(); }
+      else if (t.id === 'atTime' || t.id === 'atDuration') { updateTournamentDurationHint(); }
+      else if (t.id === 'dayDurationSelect') {
+        var dayRes = setDayDuration(state, todayStr(), t.value);
+        if (!dayRes.ok) { toast(dayRes.error, 'warn'); return; }
+        save(); renderCheckin();
+        toast('오늘 모임 시간을 ' + durationLabel(dayRes.durationHours) + '(으)로 바꿨습니다.');
+      }
       else if (t.id === 'manualCourt') { ui.manual.court = toInt(t.value, 1, 4) || 1; }
       else if (t.id === 'manualOnlyRound') { ui.manual.onlyAttending = !!t.checked; renderManualSection(); }
       else if (t.id === 'manualNewGroup') { ui.manual.newGroupName = t.value; }
@@ -4651,7 +4750,22 @@ table.data-table{width:100%;border-collapse:collapse;font-size:13.5px;min-width:
       if (t.draw) { drawModes[t.id] = normalizeDrawMode(t.draw.mode); hasDraw = true; }
     });
     if (hasDraw) put('teras_settings', 'draw_modes', { key: 'draw_modes', value: drawModes });
-    // 참석 라운드(1R~6R)는 스키마 변경 없이 teras_settings jsonb 키로 동기화 (값이 있을 때만 행 생성)
+    // 모임 시간(30분당 1라운드)은 스키마 변경 없이 teras_settings jsonb 키로 동기화 (기본 3시간과 다를 때만 행 생성)
+    var tourDurations = {}, hasTourDurations = false;
+    (st.tournaments || []).forEach(function (t) {
+      var dh = normalizeDurationHours(t.durationHours);
+      if (dh !== DEFAULT_DURATION_HOURS) { tourDurations[t.id] = dh; hasTourDurations = true; }
+    });
+    if (hasTourDurations) put('teras_settings', 'tournament_durations', { key: 'tournament_durations', value: tourDurations });
+    var dailyDurations = {}, hasDailyDurations = false;
+    Object.keys(st.daily || {}).sort().forEach(function (date) {
+      var day = st.daily[date] || {};
+      if (day.durationHours == null) return;
+      var dh2 = normalizeDurationHours(day.durationHours);
+      if (dh2 !== DEFAULT_DURATION_HOURS) { dailyDurations[date] = dh2; hasDailyDurations = true; }
+    });
+    if (hasDailyDurations) put('teras_settings', 'daily_durations', { key: 'daily_durations', value: dailyDurations });
+    // 참석 라운드(30분당 1라운드 · 길이 MAX_ROUND_COUNT=10 으로 정규화)는 스키마 변경 없이 teras_settings jsonb 키로 동기화 (값이 있을 때만 행 생성)
     var entryRounds = {}, hasEntryRounds = false;
     (st.tournaments || []).forEach(function (t) {
       (t.applicants || []).forEach(function (a) {
@@ -4719,7 +4833,8 @@ table.data-table{width:100%;border-collapse:collapse;font-size:13.5px;min-width:
     var time = /^\d{2}:\d{2}$/.test(String(r.start_time || '')) ? r.start_time : '09:00';
     return {
       id: String(r.id), type: kind, quarter: (kind === 'regular' ? (q >= 1 && q <= 4 ? q : 1) : null),
-      title: String(r.title), date: date, time: time, gameFormat: String(r.game_format || '30분 + 휴식 5분'),
+      title: String(r.title), date: date, time: time, durationHours: DEFAULT_DURATION_HOURS,
+      gameFormat: String(r.game_format || '30분 + 휴식 5분'),
       courts: courts, venue: String(r.location || ''), capacity: Number(r.capacity) || 32,
       public: r.is_public !== false, done: r.status === 'done', sample: !!r.is_sample,
       notice: String(r.notes || ''), applicants: [], draw: null,
@@ -4760,10 +4875,19 @@ table.data-table{width:100%;border-collapse:collapse;font-size:13.5px;min-width:
     var drawModes = {};
     var entryRounds = {};
     var dailyRounds = {};
+    var tourDurations = {};
+    var dailyDurations = {};
     (remote.teras_settings || []).forEach(function (r) {
       if (r.key === 'draw_modes' && r.value && typeof r.value === 'object') drawModes = r.value;
       if (r.key === 'tournament_entry_rounds' && r.value && typeof r.value === 'object') entryRounds = r.value;
       if (r.key === 'daily_attendance_rounds' && r.value && typeof r.value === 'object') dailyRounds = r.value;
+      if (r.key === 'tournament_durations' && r.value && typeof r.value === 'object') tourDurations = r.value;
+      if (r.key === 'daily_durations' && r.value && typeof r.value === 'object') dailyDurations = r.value;
+    });
+    Object.keys(dailyDurations).forEach(function (date) {
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return;
+      var dh = Number(dailyDurations[date]);
+      if (dh > 0) dayOf(date).durationHours = normalizeDurationHours(dh);
     });
     Object.keys(dailyRounds).forEach(function (date) {
       if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return;
@@ -4782,6 +4906,8 @@ table.data-table{width:100%;border-collapse:collapse;font-size:13.5px;min-width:
       if (!t) return;
       t._drawCreatedAt = r.draw_created_at || null;
       t._drawMode = normalizeDrawMode(drawModes[t.id]); // draw_modes 행이 없으면(구형 데이터) 기본 'kdk'
+      // tournament_durations 행이 없으면(구형 데이터) 기본 3시간 = 6라운드
+      if (tourDurations[t.id] != null) t.durationHours = normalizeDurationHours(tourDurations[t.id]);
       tourMap[t.id] = t; tournaments.push(t);
     });
     (remote.teras_tournament_entries || []).forEach(function (r) {
@@ -5355,7 +5481,13 @@ table.data-table{width:100%;border-collapse:collapse;font-size:13.5px;min-width:
       groupDistributionText: groupDistributionText, groupBalanceStats: groupBalanceStats,
       setDrawMode: function (m) { ui.drawMode = normalizeDrawMode(m); ui.drawModeTid = ui.tid; if (state) { var tc = currentTournament(state); if (tc) renderTabContent(state, tc); } },
       generateKdkDraw: generateKdkDraw, computeStandings: computeStandings, setMatchScore: setMatchScore,
-      ROUND_COUNT: ROUND_COUNT, emptyRounds: emptyRounds, normalizeRounds: normalizeRounds, roundHasAny: roundHasAny,
+      ROUND_MINUTES: ROUND_MINUTES, DEFAULT_DURATION_HOURS: DEFAULT_DURATION_HOURS, MAX_ROUND_COUNT: MAX_ROUND_COUNT,
+      DEFAULT_ROUND_COUNT: DEFAULT_ROUND_COUNT, DURATION_OPTIONS: DURATION_OPTIONS,
+      normalizeDurationHours: normalizeDurationHours, roundCountForDuration: roundCountForDuration,
+      tournamentRoundCount: tournamentRoundCount, dayRoundCount: dayRoundCount, durationLabel: durationLabel,
+      fmtDurationHours: fmtDurationHours, endTimeLabel: endTimeLabel, durationHintText: durationHintText,
+      roundRangeLabel: roundRangeLabel, setDayDuration: setDayDuration,
+      emptyRounds: emptyRounds, normalizeRounds: normalizeRounds, roundHasAny: roundHasAny, roundAllOn: roundAllOn,
       roundCountOf: roundCountOf, roundTimeLabels: roundTimeLabels, roundSlotMinutes: roundSlotMinutes,
       findEntry: findEntry, findEntryByMember: findEntryByMember, entryUsedInDraw: entryUsedInDraw,
       adminAddEntry: adminAddEntry, adminUpdateEntry: adminUpdateEntry, adminDeleteEntry: adminDeleteEntry,
