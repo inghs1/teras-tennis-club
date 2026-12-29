@@ -630,6 +630,10 @@ table.data-table{width:100%;border-collapse:collapse;font-size:13.5px;min-width:
   .mpool{grid-template-columns:repeat(auto-fill,minmax(104px,1fr))}
   .draw-round-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
   .match-ops{margin-left:auto}
+  /* 모바일: 대회 선택 바가 화면 밖으로 넘치지 않게 라벨 아래로 셀렉트를 펼침 */
+  .month-control{padding:10px 12px;gap:8px}
+  .month-control label{width:100%;min-width:0;flex-wrap:wrap}
+  .month-control select{flex:1 1 100%;min-width:0;width:100%;font-size:13px}
 }
 
 </style>
